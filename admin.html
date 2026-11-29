@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co; img-src 'self' data: blob:; base-uri 'self'; form-action 'self'">
+<title>Notebook Admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+:root{--bg:#F7EFE3;--surface:#FFFCF7;--surface2:#F4EADB;--line:#EADDC9;--ink:#3A281D;--muted:#7A6657;--accent:#DC7A21;--good:#2C8549;--bad:#C3403A;--warn:#9A6300;--good-bg:#DCF0E0;--bad-bg:#FBE0DC;--warn-bg:#FBEBC6;--soft:#DCEFD2;--font:"Nunito","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#1B1612;--surface:#26201A;--surface2:#2F2720;--line:#3D332A;--ink:#F6EBDF;--muted:#BBA997;--accent:#F29A45;--good:#6FCB8D;--bad:#F2867E;--warn:#EDB45A;--good-bg:#183524;--bad-bg:#40201D;--warn-bg:#3A2C12;--soft:#24402D;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 15px/1.45 var(--font)}
+main{max-width:1200px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+h1,h2{margin:0;font-weight:900}h1{font-size:2rem}h2{font-size:1.25rem}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.muted{color:var(--muted)}.small{font-size:.85rem}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:14px;padding:8px 14px;font:800 .92rem var(--font);cursor:pointer}
+.btn:hover{border-color:var(--accent)}.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}.btn.sm{padding:5px 10px;font-size:.82rem;border-radius:11px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.dng{color:var(--bad)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px 18px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.kpi b{display:block;font-size:1.5rem;font-weight:900}.kpi span{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+input,select{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:700 .95rem var(--font);color:inherit;min-width:0}
+.chips button{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:6px 12px;font:800 .85rem var(--font);color:inherit;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:860px}
+th{text-align:left;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.76rem;font-weight:800;white-space:nowrap}
+.tag.good{background:var(--good-bg);color:var(--good)}.tag.bad{background:var(--bad-bg);color:var(--bad)}.tag.warn{background:var(--warn-bg);color:var(--warn)}.tag.neu{background:var(--surface2);color:var(--muted)}.tag.adm{background:var(--soft);color:var(--good)}.tag.vip{background:#F6E7B8;color:#7A5300;font-weight:700}
+dialog{border:0;border-radius:24px;background:var(--surface);color:var(--ink);padding:20px;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto}
+dialog::backdrop{background:rgb(20 12 6 / .5)}
+.row{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}.grow{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.notice{background:var(--warn-bg);border-radius:14px;padding:10px 12px;font-size:.9rem}
+.err{color:var(--bad);font-weight:800}
+.login{max-width:380px;margin:10vh auto;display:grid;gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="main"><p class="muted">Loading…</p></main>
+<dialog id="dlg"></dialog>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script>
+"use strict";
+const CFG=window.NOTEBOOK_CONFIG||{},$=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const peso=c=>(c<0?"−":"")+"₱"+(Math.abs(c||0)/100).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+const day=s=>s?new Date(s).toLocaleDateString("en-PH",{month:"short",day:"numeric",year:"numeric"}):"—";
+const ago=s=>{if(!s)return"never";const m=Math.round((Date.now()-Date.parse(s))/6e4);return m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} d ago`};
+let SB,USERS=[],PAYS=[],F={q:"",k:"all"};
+function status(u){const t=Date.now();if(u.role==="admin")return["Admin","adm"];if(u.vip)return["VIP · free","vip"];if(u.paid_until&&Date.parse(u.paid_until)>t)return[`Paying until ${day(u.paid_until)}`,"good"];if(Date.parse(u.trial_ends)>t)return[`Trial until ${day(u.trial_ends)}`,"warn"];return["Expired","bad"]}
+const supportOn=u=>u.support_until&&Date.parse(u.support_until)>Date.now();
+
+async function start(){if(!window.supabase||!CFG.SUPABASE_URL||/YOUR-/.test(CFG.SUPABASE_URL+CFG.SUPABASE_ANON_KEY)){$("#main").innerHTML=`<div class="login"><h1>Not set up</h1><p class="muted">Fill in config.js first. See SETUP.md.</p></div>`;return}
+  SB=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);const{data:{session}}=await SB.auth.getSession();if(!session)return login();load()}
+function login(msg=""){$("#main").innerHTML=`<form class="login" id="lf"><h1>Notebook Admin</h1><p class="muted">Sign in with your admin account.</p><input id="em" type="email" placeholder="Email" autocomplete="email" aria-label="Email"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"><p class="err" id="le">${esc(msg)}</p><button class="btn pri">Sign in</button><a class="small muted" href="index.html">Back to the app</a></form>`;
+  $("#lf").onsubmit=async e=>{e.preventDefault();const{error}=await SB.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});if(error)return $("#le").textContent="Wrong email or password.";load()}}
+async function load(){const r=await SB.rpc("admin_list_users");if(r.error){if(/Admins only/.test(r.error.message))return login("This account is not an admin.");return login("Could not load. Check your internet.")}
+  USERS=r.data||[];const p=await SB.from("payments").select("user_id,amount,months,status,created_at,paid_at,checkout_id").eq("status","paid").order("paid_at",{ascending:false}).limit(200);PAYS=p.data||[];paint()}
+function paint(){const t=Date.now(),mStart=new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime();
+  const paying=USERS.filter(u=>u.paid_until&&Date.parse(u.paid_until)>t).length,trial=USERS.filter(u=>!(u.paid_until&&Date.parse(u.paid_until)>t)&&Date.parse(u.trial_ends)>t&&u.role!=="admin"&&!u.vip).length,vips=USERS.filter(u=>u.vip).length;
+  const expired=USERS.filter(u=>status(u)[1]==="bad").length,revM=PAYS.filter(p=>Date.parse(p.paid_at)>=mStart).reduce((a,p)=>a+p.amount,0),revT=USERS.reduce((a,u)=>a+Number(u.paid_total||0),0),active7=USERS.filter(u=>u.last_seen&&t-Date.parse(u.last_seen)<7*864e5).length;
+  const q=F.q.toLowerCase(),list=USERS.filter(u=>(!q||`${u.email} ${u.name}`.toLowerCase().includes(q))&&(F.k==="all"||(F.k==="paying"&&status(u)[1]==="good")||(F.k==="trial"&&status(u)[1]==="warn")||(F.k==="expired"&&status(u)[1]==="bad")||(F.k==="vip"&&u.vip)||(F.k==="support"&&supportOn(u))));
+  $("#main").innerHTML=`<div class="top"><h1>Notebook Admin</h1><span class="sp"></span><a class="btn" href="index.html">Open the app</a><button class="btn" data-a="refresh">Refresh</button><button class="btn" data-a="out">Sign out</button></div>
+  <p class="notice">You can see account and subscription details here. Customers' money records stay private unless a customer turns on support access, and every look is shown to them.</p>
+  <div class="kpis"><div class="kpi"><span>Users</span><b class="num">${USERS.length}</b></div><div class="kpi"><span>Paying now</span><b class="num">${paying}</b></div><div class="kpi"><span>On trial</span><b class="num">${trial}</b></div><div class="kpi"><span>VIP</span><b class="num">${vips}</b></div><div class="kpi"><span>Expired</span><b class="num">${expired}</b></div><div class="kpi"><span>Active this week</span><b class="num">${active7}</b></div><div class="kpi"><span>Revenue this month</span><b class="num">${peso(revM)}</b></div><div class="kpi"><span>Revenue all time</span><b class="num">${peso(revT)}</b></div></div>
+  <section class="panel"><div class="tools"><h2>Customers</h2><span class="sp"></span><input id="q" placeholder="Search name or email" aria-label="Search customers" value="${esc(F.q)}"><div class="chips">${[["all","All"],["paying","Paying"],["trial","Trial"],["expired","Expired"],["vip","VIP"],["support","Support on"]].map(([k,l])=>`<button data-a="k" data-id="${k}" aria-pressed="${F.k===k}">${l}</button>`).join(" ")}</div></div>
+  <div class="tablewrap"><table><thead><tr><th>Customer</th><th>Joined</th><th>Status</th><th>Last seen</th><th>Paid total</th><th>Support access</th><th></th></tr></thead><tbody>
+  ${list.map(u=>{const[s,c]=status(u);return `<tr><td><b>${esc(u.name||"—")}</b><div class="small muted">${esc(u.email)}</div></td><td class="num">${day(u.created_at)}</td><td><span class="tag ${c}">${esc(s)}</span></td><td class="small">${ago(u.last_seen)}</td><td class="num">${peso(Number(u.paid_total))} <span class="small muted">(${u.payments})</span></td>
+    <td>${supportOn(u)?`<span class="tag good">On until ${day(u.support_until)}</span>`:`<span class="tag neu">Off</span>`}</td>
+    <td style="white-space:nowrap"><button class="btn sm" data-a="manage" data-id="${u.id}">Manage</button> <button class="btn sm" data-a="view" data-id="${u.id}" ${supportOn(u)?"":"disabled title=\"The customer has not turned on support access\""}>View records</button></td></tr>`}).join("")||`<tr><td colspan="7" class="muted">No customers match.</td></tr>`}
+  </tbody></table></div></section>
+  <section class="panel"><h2>Recent payments</h2>${PAYS.slice(0,15).map(p=>{const u=USERS.find(x=>x.id===p.user_id);return `<div class="row"><div class="grow"><b>${esc(u?.email||"Deleted account")}</b><div class="small muted">${p.months} month${p.months>1?"s":""} · ${day(p.paid_at)} · ${esc(p.checkout_id||"")}</div></div><span class="num">${peso(p.amount)}</span></div>`}).join("")||`<p class="muted">No payments yet.</p>`}</section>`;
+  const qi=$("#q");qi.oninput=()=>{F.q=qi.value;const pos=qi.selectionStart;paint();const n=$("#q");n.focus();n.setSelectionRange(pos,pos)}}
+function manage(id){const u=USERS.find(x=>x.id===id),d=$("#dlg"),[s]=status(u),base=Math.max(Date.now(),u.paid_until?Date.parse(u.paid_until):0);
+  const plus=m=>{const x=new Date(base);x.setMonth(x.getMonth()+m);return x.toISOString()};
+  d.innerHTML=`<h2>${esc(u.name||u.email)}</h2><p class="muted small">${esc(u.email)} · ${esc(s)}</p>
+  <div class="grid2" style="margin-top:12px"><button class="btn" data-a="setsub" data-id="${id}|${plus(1)}|">Add 1 month</button><button class="btn" data-a="setsub" data-id="${id}|${plus(3)}|">Add 3 months</button>
+  <button class="btn" data-a="setsub" data-id="${id}|${u.paid_until||""}|${new Date(Math.max(Date.now(),Date.parse(u.trial_ends))+7*864e5).toISOString()}">Extend trial by 7 days</button><button class="btn dng" data-a="setsub" data-id="${id}||${new Date().toISOString()}">End access now</button></div>
+  ${u.role==="admin"?"":`<div class="grid2" style="margin-top:8px"><button class="btn" data-a="vip" data-id="${id}|${u.vip?"0":"1"}" style="grid-column:1/-1">${u.vip?"Remove VIP (charge normally again)":"⭐ Make VIP (free, never charged)"}</button></div>`}
+  <label class="small" style="display:grid;gap:4px;margin-top:12px">Or set "paid until" to a date<input type="date" id="pu" value="${u.paid_until?u.paid_until.slice(0,10):""}"></label>
+  <p class="small muted">Changes are logged and the customer can see them.</p><div class="actions">${u.role==="admin"?"":`<button class="btn dng" data-a="delask" data-id="${id}" style="margin-right:auto">Delete account</button>`}<button class="btn" data-a="close">Close</button><button class="btn pri" data-a="setdate" data-id="${id}">Save date</button></div>`;d.showModal()}
+function delAsk(id){const u=USERS.find(x=>x.id===id),d=$("#dlg");
+  d.innerHTML=`<h2>Delete this account?</h2><p class="small">This permanently deletes <b>${esc(u.email)}</b>: their sign-in, all their money records, payment history and log. It can't be undone. Ask them to download a backup first if they might need it.</p>
+  <label class="small" style="display:grid;gap:4px;margin-top:12px">Type their email to confirm<input id="delem" type="email" autocomplete="off" placeholder="${esc(u.email)}"></label>
+  <div class="actions"><button class="btn" data-a="manage" data-id="${id}">Back</button><button class="btn dng" data-a="deldo" data-id="${id}">Delete forever</button></div>`;if(!d.open)d.showModal();$("#delem").focus()}
+async function delDo(id,b){const em=$("#delem").value.trim();if(!em)return alertMsg("Type the customer's email first.");b.disabled=true;b.textContent="Deleting…";
+  const r=await SB.rpc("admin_delete_user",{target:id,confirm_email:em});if(r.error){b.disabled=false;b.textContent="Delete forever";return alertMsg(r.error.message)}
+  $("#dlg").close();load()}
+async function setVip(id,on){const r=await SB.rpc("admin_set_vip",{target:id,make_vip:on});if(r.error)return alertMsg("Could not save. "+r.error.message);$("#dlg").close();load()}
+async function setSub(id,paid,trial){const r=await SB.rpc("admin_set_subscription",{target:id,new_paid_until:paid||null,new_trial_ends:trial||null});if(r.error)return alertMsg("Could not save. "+r.error.message);$("#dlg").close();load()}
+function alertMsg(m){const d=$("#dlg");const p=document.createElement("p");p.className="err";p.textContent=m;d.append(p)}
+async function view(id,book="personal"){const u=USERS.find(x=>x.id===id),d=$("#dlg");d.innerHTML=`<p class="muted">Opening…</p>`;if(!d.open)d.showModal();
+  const r=await SB.rpc("admin_view_records",{target:id,book});if(r.error){d.innerHTML=`<p class="err">${esc(r.error.message)}</p><div class="actions"><button class="btn" data-a="close">Close</button></div>`;return}
+  const core=r.data?.core,months=r.data?.months||{},tx=Object.values(months).flat();
+  if(!core){d.innerHTML=`<h2>${esc(u.email)}</h2><p class="muted">No ${book==="biz"?"Business":"Personal"} records yet.</p><div class="actions"><button class="btn" data-a="close">Close</button></div>`;return}
+  const bal=w=>tx.reduce((b,t)=>t.type==="exp"&&t.wallet===w.id?b-t.amt:t.type==="inc"&&t.wallet===w.id?b+t.amt:t.type==="xfer"?(t.wallet===w.id?b-t.amt:t.to===w.id?b+t.amt:b):b,w.open||0);
+  const recent=[...tx].sort((a,b)=>a.date<b.date?1:-1).slice(0,40),cat=id=>(core.cats||[]).find(c=>c.id===id)?.name||id||"";
+  d.innerHTML=`<h2>${esc(u.name||u.email)} · ${book==="biz"?"Business":"Personal"}</h2><p class="notice" style="margin-top:8px">Read-only. This view was logged, and ${esc(u.name||"the customer")} can see it in "Who viewed my account".</p>
+  ${u.has_biz?`<div class="actions" style="justify-content:flex-start"><button class="btn sm" data-a="view" data-id="${id}" data-book="personal">Personal</button><button class="btn sm" data-a="view" data-id="${id}" data-book="biz">Business</button></div>`:""}
+  <h3>Wallets</h3>${(core.wallets||[]).map(w=>`<div class="row"><span class="grow">${esc(w.name)}</span><span class="num">${peso(bal(w))}</span></div>`).join("")}
+  <h3>Bills</h3>${(core.bills||[]).map(b=>`<div class="row"><span class="grow">${esc(b.name)} <span class="small muted">${b.repeat==="once"?esc(b.date):"monthly on the "+b.day}</span></span><span class="num">${peso(b.amt)}</span></div>`).join("")||`<p class="muted small">None</p>`}
+  <h3>Debts</h3>${(core.debts||[]).map(x=>`<div class="row"><span class="grow">${esc(x.name)} <span class="small muted">${esc(x.where||"")}</span></span><span class="num">${peso(x.amt-tx.filter(t=>t.debt===x.id).reduce((a,t)=>a+t.amt,0))}</span></div>`).join("")||`<p class="muted small">None</p>`}
+  <h3>Recent records</h3>${recent.map(t=>`<div class="row"><span class="small muted num">${esc(t.date)}</span><span class="grow">${esc(t.note||cat(t.cat))} <span class="small muted">${esc(t.type==="xfer"?"transfer":cat(t.cat))}</span></span><span class="num">${t.type==="exp"?"−":t.type==="inc"?"+":""}${peso(t.amt)}</span></div>`).join("")||`<p class="muted small">None</p>`}
+  <div class="actions"><button class="btn" data-a="close">Close</button></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==="k"){F.k=id;paint()}if(a==="refresh")load();if(a==="out")SB.auth.signOut().then(()=>login());if(a==="manage")manage(id);if(a==="view")view(id,b.dataset.book||"personal");if(a==="close")$("#dlg").close();
+  if(a==="vip"){const[u,v]=id.split("|");setVip(u,v==="1")}if(a==="delask")delAsk(id);if(a==="deldo")delDo(id,b);if(a==="setsub"){const[u,p,t]=id.split("|");setSub(u,p,t)}if(a==="setdate"){const v=$("#pu").value;setSub(id,v?new Date(v+"T23:59:59+08:00").toISOString():null,null)}});
+start();
+</script>
+</body>
+</html>
