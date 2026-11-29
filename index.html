@@ -6,12 +6,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co; img-src 'self' data: blob:; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#F1A24B">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Notebook">
+<meta name="apple-mobile-web-app-title" content="MIYA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script src="config.js"></script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <title>MIYA · Money In Your Account</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -272,7 +273,22 @@ select,input{background:var(--surface2);border:1px solid var(--line);border-radi
 .sugg{display:flex;flex-wrap:wrap;gap:8px}
 .sugg button{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:7px 12px;font-weight:700;font-size:.88rem;text-align:left}
 .chatin{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
-.mrow{display:flex;gap:6px;align-items:center}.mrow input{flex:1;min-width:0}
+.mrow{display:flex;gap:6px;align-items:center}
+@media (prefers-reduced-motion:no-preference){
+  dialog[open]{animation:sheetIn .26s cubic-bezier(.2,.8,.2,1)}@keyframes sheetIn{from{opacity:0;transform:translateY(22px) scale(.985)}}
+  .toast:not([hidden]){animation:toastIn .25s ease-out}@keyframes toastIn{from{opacity:0}}
+  #main.enter .stack>*{animation:rise .38s cubic-bezier(.2,.8,.2,1) both}#main.enter .stack>*:nth-child(2){animation-delay:.04s}#main.enter .stack>*:nth-child(3){animation-delay:.08s}#main.enter .stack>*:nth-child(4){animation-delay:.12s}#main.enter .stack>*:nth-child(n+5){animation-delay:.16s}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+  .row.fresh{animation:fresh 1.6s ease-out}@keyframes fresh{0%{background:color-mix(in srgb,var(--accent) 22%,transparent)}100%{background:transparent}}
+  .btn:active,.ib:active,.sitem:active,.icard:active,.card.btnish:active{transform:scale(.97)}
+  .row[data-tx]{transition:transform .18s ease-out}}
+.row[data-tx]{touch-action:pan-y;position:relative}.swipeact{display:flex;gap:6px;margin-left:6px}
+.ptr{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-70px);z-index:45;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:800;font-size:.85rem;box-shadow:0 10px 24px -12px var(--shadow);transition:transform .2s}
+.ptr.show{transform:translate(-50%,0)}
+.wzhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}.wzhead .dog{width:54px;height:54px;flex:none}.wzdots{display:flex;gap:6px}.wzdots i{width:22px;height:6px;border-radius:9px;background:var(--line)}.wzdots i.on{background:var(--accent)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;border:1px dashed var(--line);color:var(--muted);font-size:.8rem}.badge svg{width:14px;height:14px;opacity:.4}.badge.on{border:1px solid transparent;background:var(--soft);color:var(--soft-ink)}.badge.on svg{opacity:1}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2.2s cubic-bezier(.3,.6,.4,1) forwards}@keyframes fall{to{top:105%;transform:translateX(30px) rotate(540deg)}}
+.harr{display:flex;gap:6px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}.harr:last-child{border-bottom:0}.mrow input{flex:1;min-width:0}
 #calc{width:min(360px,calc(100vw - 24px));padding:0}
 #calc::backdrop{background:rgba(40,25,10,.35)}
 .calc{padding:16px;display:grid;gap:12px}.calchead{display:flex;gap:10px;align-items:center}.calchead>svg:first-child{width:40px;height:40px;flex:none}
@@ -457,6 +473,16 @@ const P={
  edit:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
  search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>',
  send:'<path d="M4 12l16-8-6 16-2-6z"/>',
+ up:'<path d="M6 15l6-6 6 6"/>',
+ clip:'<path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1L13 4.4a3.4 3.4 0 0 1 4.8 4.8l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4l7.7-7.7"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ gift:'<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C10 3 6 4 7.5 7M12 7c2-4 6-3 4.5 0"/>',
+ share:'<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+ trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+ down:'<path d="M6 9l6 6 6-6"/>',
+ repeat:'<path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/>',
  calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/>',
  restore:'<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/>',
  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',
@@ -512,13 +538,13 @@ return `<svg viewBox="0 0 120 ${paws?128:120}" class="dog" aria-hidden="true">
 <path d="M56 9 C57 13 58 15 58 18 M64 9 C63 13 62 15 62 18" stroke="#B98A5C" stroke-width="1.4" fill="none" stroke-linecap="round"/>
 <path d="M40 82 C44 79 48 81 51 79 C54 81 57 79 60 80 C63 79 66 81 69 79 C72 81 76 79 80 82 C79 90 74 97 68 99 C66 103 62 101 60 104 C58 101 54 103 52 99 C46 97 41 90 40 82Z" fill="#FFFFFF"/>
 <path d="M47 92 C49 95 51 96 53 97 M73 92 C71 95 69 96 67 97 M60 96 V100" stroke="#E2D1BA" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-<ellipse cx="45" cy="60" rx="7.4" ry="8.2" fill="${ink}"/><ellipse cx="75" cy="60" rx="7.4" ry="8.2" fill="${ink}"/>
-<circle cx="47.8" cy="56.6" r="2.8" fill="#fff"/><circle cx="77.8" cy="56.6" r="2.8" fill="#fff"/><circle cx="42.8" cy="63" r="1.2" fill="#fff"/><circle cx="72.8" cy="63" r="1.2" fill="#fff"/>
+${o.mood==="sleepy"?`<path d="M38 60 C41 65 49 65 52 60 M68 60 C71 65 79 65 82 60" stroke="${ink}" stroke-width="2.8" fill="none" stroke-linecap="round"/><g fill="#7C6FA8" font-weight="900" font-family="system-ui,sans-serif"><text x="90" y="26" font-size="15">z</text><text x="101" y="15" font-size="11">z</text></g>`:`<ellipse cx="45" cy="60" rx="7.4" ry="8.2" fill="${ink}"/><ellipse cx="75" cy="60" rx="7.4" ry="8.2" fill="${ink}"/>
+<circle cx="47.8" cy="56.6" r="2.8" fill="#fff"/><circle cx="77.8" cy="56.6" r="2.8" fill="#fff"/><circle cx="42.8" cy="63" r="1.2" fill="#fff"/><circle cx="72.8" cy="63" r="1.2" fill="#fff"/>${o.mood==="worried"?`<path d="M37 49 L50 45 M83 49 L70 45" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/><path d="M98 38 C94.5 45 94.5 49 98 50 C101.5 49 101.5 45 98 38Z" fill="#9AD3F5" stroke="${ink}" stroke-width="1.4"/>`:""}`}
 <ellipse cx="34" cy="74" rx="6" ry="3.6" fill="#F7A9A8" opacity=".75"/><ellipse cx="86" cy="74" rx="6" ry="3.6" fill="#F7A9A8" opacity=".75"/>
 <path d="M54.5 71 C54.5 68 65.5 68 65.5 71 C65.5 74 62 76 60 76 C58 76 54.5 74 54.5 71Z" fill="${ink}"/>
 <ellipse cx="58" cy="70" rx="2" ry="1.1" fill="#fff" opacity=".7"/>
-<path d="M60 76 V78.5 M53.5 79 C56 82.5 58.5 82 60 79 C61.5 82 64 82.5 66.5 79" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
-<path d="M57.6 81.2 C57.6 86 62.4 86 62.4 81.2 C61.5 81.8 58.5 81.8 57.6 81.2Z" fill="#F27D8E" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>
+${o.mood==="worried"?`<path d="M60 76 V78 M54 83 C57 79.5 63 79.5 66 83" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`:o.mood==="sleepy"?`<path d="M60 76 V78.5 M55.5 80 C58 81.5 62 81.5 64.5 80" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`:`<path d="M60 76 V78.5 M53.5 79 C56 82.5 58.5 82 60 79 C61.5 82 64 82.5 66.5 79" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M57.6 81.2 C57.6 86 62.4 86 62.4 81.2 C61.5 81.8 58.5 81.8 57.6 81.2Z" fill="#F27D8E" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>`}
 ${paws?`<g stroke="${ink}" stroke-width="2.4" fill="#FFFDF8"><path d="M30 118 C30 106 52 106 52 118 C52 124 30 124 30 118Z"/><path d="M68 118 C68 106 90 106 90 118 C90 124 68 124 68 118Z"/></g><g stroke="${ink}" stroke-width="1.8" stroke-linecap="round"><path d="M37 113v4M45 113v4M75 113v4M83 113v4"/></g>`:""}
 </svg>`}
 const PAW=`<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="var(--accent)"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><ellipse cx="5.6" cy="10.4" rx="2.2" ry="2.8"/><ellipse cx="9.6" cy="6.4" rx="2.2" ry="2.9"/><ellipse cx="14.4" cy="6.4" rx="2.2" ry="2.9"/><ellipse cx="18.4" cy="10.4" rx="2.2" ry="2.8"/></g></svg>`;
@@ -538,7 +564,7 @@ const SCENE=`<div class="sky"></div>
 /* ---------- state ---------- */
 const LOCKED=["iba","utang"];
 const DEFAULT_CATS=[["pagkain","Food"],["grocery","Groceries"],["transpo","Transport and gas"],["bahay","Rent and home"],["utilities","Electricity and water"],["load","Load and internet"],["kalusugan","Health"],["pamilya","Family"],["luho","Fun and leisure"],["utang","Debt payments"],["iba","Other"]].map(([id,name])=>({id,name}));
-const newCore=()=>({wallets:[{id:uid(),name:"Cash",type:"gastos",open:0,target:0}],cats:DEFAULT_CATS.map(c=>({...c})),budgets:{},incomes:[],bills:[],debts:[],paid:{},goals:[],holdings:[],trash:[],owed:[],mascot:"Miya"});
+const newCore=()=>({wallets:[{id:uid(),name:"Cash",type:"gastos",open:0,target:0}],cats:DEFAULT_CATS.map(c=>({...c})),budgets:{},incomes:[],bills:[],debts:[],paid:{},goals:[],holdings:[],trash:[],owed:[],recur:[],challenges:[],mascot:"Miya"});
 const S={mode:"demo",acct:null,core:null,tx:[],tab:"home",sub:"",fin:"bills",ins:"overview",per:"month",homePer:"month",homeOff:0,ym:ymOf(today()),book:"personal",lid:null,selW:0,ovPer:"month",day:null,upDays:30,stW:"",filter:"",q:"",typeF:"",accounts:[],ready:false,local:false,
   hide:lsGetP("hide")==="1",aview:lsGetP("view")||"grid"};
 const mascot=()=>esc((S.core?.mascot||"Miya").slice(0,20));
@@ -619,7 +645,8 @@ function report(ym){const prev=addM(ym,-1),inc=sumType(ym,"inc"),exp=sumType(ym,
     ipon:sumW(isIpon,end),iponStart:sumW(isIpon,`${prev}-${pad(dim(prev))}`)}}
 
 /* ---------- changes to the records ---------- */
-function addTx(t){const x={id:uid(),...t};for(const k in x)if(x[k]===undefined)delete x[k];S.tx.push(x);return x}
+let freshId="",freshAt=0;
+function addTx(t){const x={id:uid(),...t};freshId=x.id;freshAt=Date.now();for(const k in x)if(x[k]===undefined)delete x[k];S.tx.push(x);return x}
 function removeTx(id){S.tx=S.tx.filter(t=>t.id!==id);for(const k in S.core.paid)if(S.core.paid[k].tx===id)delete S.core.paid[k]}
 function payItem(it,{amt,date,wallet}){const t=addTx({type:"exp",amt,date,cat:it.cat||"iba",note:it.name,wallet,debt:it.kind==="debt"?it.src.id:undefined});
   S.core.paid[it.key]={tx:t.id,date};return t}
@@ -677,7 +704,7 @@ async function flush(){if(saving){again=true;return}saving=true;const id=S.lid;
   catch(e){saved={};saveState="Not saved";saveErr=e?.code==="quota_exceeded"?"Storage is full. Delete old records, then retry.":saveErrText(e)}
   saving=false;if(saveErr)render();paintSaved();if(again){again=false;flush()}else tryRemote()}
 /* Apply a change made on another device. Older snapshots are ignored, and nothing is swapped while a sheet is open or a save is pending. */
-const anyOpen=()=>$("#dlg").open||$("#chat").open||$("#recap").open;
+const anyOpen=()=>$("#dlg").open||$("#chat").open||$("#recap").open||$("#calc")?.open;
 async function tryRemote(){const d=pendingRemote;if(!d||!S.acct)return;if(d.rev===rev||(d.ts||0)<=lastTs){pendingRemote=null;return}
   const busy=()=>saving||saveState==="Saving…"||$("#dlg").open;if(busy())return;
   const id=S.lid,l=await backend.getLedger(id);
@@ -699,9 +726,10 @@ async function hashPin(pin,salt){const k=await crypto.subtle.importKey("raw",new
 async function enter(a,core,months,book="personal",lid=a.id){S.mode="live";S.acct=a;S.book=book;S.lid=lid;S.selW=0;S.core=core;S.tx=Object.values(months).flat();purgeTrash();
   saved={};for(const m in months)saved[m]=JSON.stringify(months[m]);rev=core.rev||"";S.tab="home";S.sub="";S.ym=ymOf(today());saveState="Saved";chatTurns=[];
   unwatch();lastTs=core.ts||0;pendingRemote=null;saveErr="";unwatch=backend.watch(lid,d=>{if(d.rev){pendingRemote=d;remoteTries=0;tryRemote()}});
-  $("#gate").hidden=true;render();const n=alerts().filter(x=>x.lvl!=="neu").length;if(n)toast(`You have ${n} reminder${n===1?"":"s"}. Tap the bell in Finance.`)}
+  $("#gate").hidden=true;const nr=runRecurring();render();if(needsWelcome()){WZ={};setTimeout(()=>welcome(0),300);return}
+  {const lm=addM(ymOf(today()),-1);if(+today().slice(8)<=5&&S.core.rcSeen!==lm&&S.tx.some(x=>ymOf(x.date)===lm)){S.core.rcSeen=lm;changed();setTimeout(()=>{if(!anyOpen())openSheet(`Your ${MONTHS[+lm.slice(5)-1]} report card is ready!`,[["Play my recap","recap",lm,"pulse"],["Get the report card picture","reportCard",lm,"share"]],`${esc(S.core.mascot||"Miya")} looked at every peso from last month.`)},900)}}if(nr){changed();toast(`Recorded ${nr} recurring item${nr===1?"":"s"} that came due.`);return}const n=alerts().filter(x=>x.lvl!=="neu").length;if(n)toast(`You have ${n} reminder${n===1?"":"s"}. Tap the bell in Finance.`)}
 const OLD_CATS={"Pagkain":"Food","Grocery":"Groceries","Pamasahe at gas":"Transport and gas","Renta at bahay":"Rent and home","Kuryente at tubig":"Electricity and water","Load at internet":"Load and internet","Kalusugan":"Health","Pamilya":"Family","Luho at gala":"Fun and leisure","Bayad-utang":"Debt payments","Iba pa":"Other"};
-const fix=c=>{const o={...newCore(),...c};o.cats=o.cats.map(x=>({...x,name:OLD_CATS[x.name]||x.name}));for(const k of["goals","holdings","trash","owed"])if(!Array.isArray(o[k]))o[k]=[];return o};
+const fix=c=>{const o={...newCore(),...c};o.cats=o.cats.map(x=>({...x,name:OLD_CATS[x.name]||x.name}));for(const k of["goals","holdings","trash","owed","recur","challenges"])if(!Array.isArray(o[k]))o[k]=[];return o};
 function leave(){unwatch();unwatch=()=>{};S.acct=null;S.book="personal";S.lid=null;showGate("list")}
 
 /* ---------- sample data (kept in memory, never saved) ---------- */
@@ -762,11 +790,11 @@ function banners(){let h="";if(S.mode==="live"&&saveErr)h+=`<div class="banner b
 function header({title,sub="",left="",right="",greet=false,quote=""}){
   return `<header class="hdr"><div class="hrow">${left}<span class="sp"></span><span class="saved" data-saved></span>${right}</div>
   <div class="htitle">${greet?`<p class="label" style="color:var(--muted)">${esc(dLong(today()))}</p><h1>${title}, ${sub}!</h1>${quote?`<p class="quote">${esc(quote)}</p>`:""}${bookToggle()}`:`<h1>${title}</h1>${sub?`<p>${sub}</p>`:""}`}</div>
-  <div class="peek">${dog({paws:1})}</div></header>`}
+  <div class="peek" title="${esc(moodText())}">${dog({paws:1,mood:miyaMood()})}</div></header>`}
 const backBtn=`<button class="gb" data-a="sub" data-id="" aria-label="Back">${ic("back")}</button>`;
 
 function txRow(t,act=false){const sign=t.type==="exp"?-1:1,sub=t.type==="xfer"?`${wName(t.wallet)} → ${wName(t.to)}`:`${catName(t.cat)} · ${wName(t.wallet)} · ${dShort(t.date)}`;
-  return `<div class="row"><span class="ico">${ic(t.type==="xfer"?"swap":t.type==="inc"?"coin":(CATI[t.cat]||"tag"))}</span><div class="grow"><button class="linkish" data-a="editTx" data-id="${t.id}">${esc(t.note||(t.type==="xfer"?"Transfer":catName(t.cat)))}</button><div class="small muted">${esc(sub)}</div></div>
+  return `<div class="row${t.id===freshId&&Date.now()-freshAt<2500?" fresh":""}" data-tx="${t.id}"><span class="ico">${ic(t.type==="xfer"?"swap":t.type==="inc"?"coin":(CATI[t.cat]||"tag"))}</span><div class="grow"><button class="linkish" data-a="editTx" data-id="${t.id}">${esc(t.note||(t.type==="xfer"?"Transfer":catName(t.cat)))}</button><div class="small muted">${esc(sub)}${t.photo?` · <button class="linkish small" data-a="rcView" data-id="${t.id}" aria-label="View receipt photo">${ic("clip")} receipt</button>`:""}</div></div>
   <span class="amt num ${t.type==="inc"?"pos":""}">${t.type==="xfer"?peso(t.amt):(sign>0?"+":"")+peso(sign*t.amt)}</span>${act?`${editBtn("editTx",t.id,t.note||"record")}${delBtn("tx",t.id,t.note||"record")}`:""}</div>`}
 
 /* ---------- Wallets ---------- */
@@ -842,7 +870,7 @@ function vOverview(cur){const t=today(),anchor=S.ym===cur?t:S.ym<cur?`${S.ym}-${
     <div class="big num" style="margin-top:14px">${peso(out)}</div><div class="sub">spent</div>
     <div class="cmp"><span>${esc(nowName)}</span><span class="t"><i style="width:${out/mx*100}%"></i></span><span class="num">${pesoK(out)}</span><span class="sub">${esc(prevName)}${partial?" by now":""}</span><span class="t"><i class="dim" style="width:${pOut/mx*100}%"></i></span><span class="num">${pesoK(pOut)}</span></div>
     <div class="three split"><div><div class="label">In</div><div class="mid num" style="font-size:1.35rem">${pesoK(inc)}</div></div><div><div class="label">Out</div><div class="mid num" style="font-size:1.35rem">${pesoK(out)}</div></div><div><div class="label">Kept</div><div class="mid num" style="font-size:1.35rem">${pesoK(kept)}</div><div class="sub small">${inc?Math.round(kept/inc*100):0}% of income</div></div></div></section>
-  ${hasRecap?`<button class="card btnish c-pink" data-a="recap" data-id="${rm}" style="display:flex;gap:14px;align-items:center"><span style="width:76px;flex:none">${dog()}</span><span class="grow"><span style="display:block;font-size:1.3rem;font-weight:900">Your ${MONTHS[+rm.slice(5)-1]} Recap</span><span class="sub">Ready. Tap to play.</span></span><span class="tag" style="background:rgb(255 255 255 / .25);color:#fff" data-a="recapList">All</span></button>`:""}
+  ${hasRecap?`<button class="card btnish c-pink" data-a="recap" data-id="${rm}" style="display:flex;gap:14px;align-items:center"><span style="width:76px;flex:none">${dog()}</span><span class="grow"><span style="display:block;font-size:1.3rem;font-weight:900">Your ${MONTHS[+rm.slice(5)-1]} Recap</span><span class="sub">Ready. Tap to play.</span></span><span class="tag" style="background:rgb(255 255 255 / .25);color:#fff" data-a="recapList">All</span></button><button class="btn" data-a="reportCard" data-id="${rm}">${ic("share")} ${MONTHS[+rm.slice(5)-1]} report card picture</button>`:""}
   <div class="wide2"><section class="panel"><header><h2>Where the money went</h2></header>${r.cats.map(c=>barLine(`${ic(CATI[c.id]||"tag")} ${esc(catName(c.id))}`,c.amt,b[c.id]||0,`${peso(c.amt)} · ${Math.round(c.amt/(r.exp||1)*100)}%`).replace(/style="width:[\d.]+%"/,`style="width:${c.amt/maxc*100}%"`)).join("").replace(/<svg viewBox="0 0 24 24" class="i"/g,'<svg viewBox="0 0 24 24" class="i" style="width:16px;height:16px;vertical-align:-3px;color:var(--accent)"')||`<p class="muted">No expenses in ${ymName(S.ym)}.</p>`}</section>
   <div class="stack"><section class="panel"><header><h2>Budget vs actual</h2></header>${bud?barLine("All budgeted categories",inBud,bud,`${pesoShort(inBud)} / ${pesoShort(bud)}`):`<p class="muted">No budget yet. Set one in Finance.</p>`}</section>
   <section class="panel"><header><h2>Top places you spent</h2></header>${r.places.map(([n,a])=>`<div class="row"><span class="grow name">${esc(n)}</span><span class="amt num">${peso(a)}</span></div>`).join("")||`<p class="muted">None yet.</p>`}</section>
@@ -899,6 +927,7 @@ function fSalary(){const ym=S.ym,pays=payEvents(ym),exp=S.core.incomes.filter(i=
 
 /* ---------- colored icons ---------- */
 const CIC={
+ repeat:['#2A9D8F','<path d="M17 3l3 3-3 3M4 12v-2a4 4 0 0 1 4-4h12M7 21l-3-3 3-3M20 12v2a4 4 0 0 1-4 4H4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'],
  inc:['#3AA65A','<path d="M5 16l5-5 3 3 6-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 7h5v5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'],
  exp:['#E0574F','<path d="M5 8l5 5 3-3 6 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 17h5v-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'],
  sav:['#F2B926','<ellipse cx="11.5" cy="13" rx="7" ry="5.4" fill="#5A3A12"/><circle cx="16.3" cy="10.6" r="2.6" fill="#5A3A12"/><rect x="8" y="17" width="2" height="3" rx="1" fill="#5A3A12"/><rect x="13" y="17" width="2" height="3" rx="1" fill="#5A3A12"/><circle cx="11" cy="7" r="2.4" fill="#fff"/><rect x="9.8" y="10.4" width="3.4" height="1.2" rx=".6" fill="#F2B926"/>'],
@@ -931,8 +960,7 @@ function vHome(){const t=today(),h=new Date().getHours(),greet=h<12?"Good mornin
   return header({greet:true,title:greet,sub:name,quote:quote(),
     left:`<span class="chip" title="Days in a row you recorded something">${PAW}<span class="num">${st}</span></span>`,
     right:`<div class="gpill">${gb("switch","user","Switch account")}${gb("settings","gear","Settings")}</div>`})+
-  `<div class="stack">${banners()}
-  <section class="card c-orange" aria-label="Net total">
+  `<div class="stack">${banners()}${homeBlocks({challenge:()=>chBlock(),net:()=>`<section class="card c-orange" aria-label="Net total">
     <div class="cardtop"><span class="sub">Net total</span><select class="csel" id="home-per" data-c="homePer" aria-label="Period"><option value="week" ${S.homePer==="week"?"selected":""}>${S.homePer==="week"?esc(R.label):"this week"}</option><option value="month" ${S.homePer==="month"?"selected":""}>${S.homePer==="month"?esc(R.label):"this month"}</option><option value="year" ${S.homePer==="year"?"selected":""}>${S.homePer==="year"?esc(R.label):"this year"}</option></select>
       <button class="cbtn" data-a="homeOff" data-id="-1" aria-label="Earlier">${ic("l")}</button><button class="cbtn" data-a="homeOff" data-id="1" aria-label="Later" ${S.homeOff>=0?"disabled":""}>${ic("r")}</button><span class="sp"></span>
       <button class="cbtn" data-a="hide" aria-label="${S.hide?"Show":"Hide"} amounts">${ic(S.hide?"eyeoff":"eye")}</button></div>
@@ -940,8 +968,7 @@ function vHome(){const t=today(),h=new Date().getHours(),greet=h<12?"Good mornin
     <div class="pills"><div class="pill2 in">${ic("inA")}<span class="num">+${peso(inc)}</span></div><div class="pill2 out">${ic("outA")}<span class="num">−${peso(exp).replace("−","")}</span></div></div>
     <div class="split"><span class="mid" style="font-size:1.15rem">Spendable</span><span class="mid num">${peso(wal+coming)}</span>
       <span class="sub small" style="flex-basis:100%">${peso(wal)} in wallets${coming?` + ${peso(coming)} salary coming this month`:""}</span></div>
-  </section>
-  <div class="info">
+  </section>`,info:()=>`<div class="info">
     <button class="icard" data-a="go" data-id="income"><div class="ihead"><span class="label">Next income</span>${cic("cal")}</div>
       ${np?`<div class="iv">${whenText(np.date)}</div><div class="muted small">${fullDate(np.date)}</div><div class="ifoot"><span class="muted small">${esc(np.inc.name)}</span><b class="num">${peso(np.inc.amt)}</b></div>`:`<div class="iv">Not set</div><div class="muted small">Add your paydays</div><div class="ifoot"><span class="muted small">Salary</span><b>Set up</b></div>`}</button>
     <button class="icard" data-a="go" data-id="upcoming"><div class="ihead"><span class="label">Next due date</span>${cic("bill")}</div>
@@ -950,20 +977,16 @@ function vHome(){const t=today(),h=new Date().getHours(),greet=h<12?"Good mornin
       <div class="iv">${cy.daysLeft<=1?"Today":dn(cy.daysLeft)}</div><div class="muted small">${dShort(cy.start)} – ${dShort(cy.end)}</div><div class="ifoot"><span class="muted small">Est. left to spend</span><b class="num ${cy.left<0?"neg":""}">${peso(cy.left)}</b></div></button>
     <button class="icard" data-a="go" data-id="budget"><div class="ihead"><span class="label">Available budget</span>${cic("bud")}</div>
       <div class="iv num ${bs.left<0?"neg":""}">${bs.n?peso(bs.left):"No budget"}</div><div class="muted small">This month</div><div class="ifoot"><span class="muted small">Daily budget</span><b class="num">${bs.n?peso(Math.max(0,Math.floor(bs.left/dLeftM))):"—"}</b></div></button>
-  </div>
-  <div class="wide2">${walletStack()}
+  </div>`,wallets:()=>`<div class="wide2">${walletStack()}
   <section class="panel"><header><h2>Recent wallet activity</h2><button class="link" data-a="go" data-id="transactions">View all ${ic("r")}</button></header>
-    ${recent.length?recent.map(t=>txRow(t)).join(""):emptyBox(`Nothing recorded yet. Press <b>+</b> below, or tell ${mascot()} what you spent.`)}</section></div>
-  ${overview()}
-  <div class="wide2"><section class="panel"><header><h2>Due soon <span class="num" style="font-size:1.1rem">${peso(dsT)}</span> <span class="small muted">next 7 days</span></h2><button class="link" data-a="go" data-id="upcoming">See all ${ic("r")}</button></header>
+    ${recent.length?recent.map(t=>txRow(t)).join(""):emptyBox(`Nothing recorded yet. Press <b>+</b> below, or tell ${mascot()} what you spent.`)}</section></div>`,overview:()=>overview(),due:()=>`<div class="wide2"><section class="panel"><header><h2>Due soon <span class="num" style="font-size:1.1rem">${peso(dsT)}</span> <span class="small muted">next 7 days</span></h2><button class="link" data-a="go" data-id="upcoming">See all ${ic("r")}</button></header>
     ${ds.length?ds.slice(0,4).map(i=>itemRow(i,{actions:false})).join(""):`<p class="muted" style="padding:8px 0">Nothing due in the next 7 days.</p>`}</section>
   <div class="two">
     <button class="card btnish c-orange" data-a="fin" data-id="budgets"><div class="ringrow">${ring(bs.pct)}<div><div style="font-weight:900;font-size:1.1rem">${bs.n} Budget${bs.n===1?"":"s"}</div><div class="sub small">${Math.round(bs.pct*100)}% spent</div></div></div>
       <div class="mid num" style="margin-top:12px">${peso(bs.left)}</div><div class="sub small">${bs.left<0?"over budget":"left to spend"}</div></button>
     <button class="card btnish c-green" data-a="fin" data-id="goals"><div class="ringrow">${ring(gs.pct)}<div><div style="font-weight:900;font-size:1.1rem">${gs.n} Goal${gs.n===1?"":"s"}</div><div class="sub small">${Math.round(gs.pct*100)}% of target</div></div></div>
       <div class="mid num" style="margin-top:12px">${peso(gs.saved)}</div><div class="sub small">saved so far</div></button>
-  </div></div>
-  ${al.length?`<section class="panel"><header><h2>Reminders</h2><button class="link" data-a="alerts">See all ${al.length} ${ic("r")}</button></header>${al.slice(0,2).map(a=>`<div class="row"><span class="ico">${ic("bell")}</span><div class="grow"><div class="name">${esc(a.title)}</div><div class="small muted">${esc(a.sub)}</div></div></div>`).join("")}</section>`:""}
+  </div></div>`,reminders:()=>al.length?`<section class="panel"><header><h2>Reminders</h2><button class="link" data-a="alerts">See all ${al.length} ${ic("r")}</button></header>${al.slice(0,2).map(a=>`<div class="row"><span class="ico">${ic("bell")}</span><div class="grow"><div class="name">${esc(a.title)}</div><div class="small muted">${esc(a.sub)}</div></div></div>`).join("")}</section>`:""})}
   </div>`}
 /* Bank-card style stack. Cards show the bank name you type in plain text and a design you pick, never a bank's logo or a card network's mark. */
 const DESIGNS={pastel:["Pastel","linear-gradient(115deg,#FFF0B0 0%,#F9CDE0 36%,#D6D4FF 64%,#BDEFE9 100%)",1],ice:["Pearl","linear-gradient(135deg,#F6F8FB 0%,#DCE5EE 60%,#C9D6E3 100%)",1],
@@ -1071,11 +1094,11 @@ async function switchBook(b){if(S.mode!=="live"){toast("Create an account to kee
   try{await settle();const a=S.acct;if(b==="biz"&&!a.biz){a.biz=uid();await backend.setAccounts(clean(S.accounts));const c=newCore();c.mascot=S.core.mascot;c.cats=[...c.cats.filter(x=>!["pamilya","luho"].includes(x.id)),{id:"supplies",name:"Supplies"},{id:"staff",name:"Staff and wages"},{id:"marketing",name:"Marketing"}];await backend.saveCore(a.biz,clean(c))}
     const lid=b==="biz"?a.biz:a.id,l=await backend.getLedger(lid);await enter(a,fix(l.core||{}),l.months||{},b,lid);toast(b==="biz"?"Business book":"Personal book")}
   catch{toast("Could not switch books. Try again.")}}
-const bookToggle=()=>`<div class="book" role="group" aria-label="Book"><button data-a="book" data-id="personal" aria-pressed="${S.book!=="biz"}">Personal</button><button data-a="book" data-id="biz" aria-pressed="${S.book==="biz"}">Business</button></div>`;
+const bookToggle=()=>`<div class="book" role="group" aria-label="Book"><button data-a="book" data-id="personal" aria-pressed="${S.book!=="biz"&&S.book!=="fam"}">Personal</button><button data-a="book" data-id="biz" aria-pressed="${S.book==="biz"}">Business</button>${window.FAMILY_ON?`<button data-a="book" data-id="fam" aria-pressed="${S.book==="fam"}">Family</button>`:""}</div>`;
 
 /* ---------- navigation ---------- */
-const SIDE=[["Overview",[["home","Home","house"],["wallets","Wallets","wallet"],["calendar","Calendar","cal"]]],["Money flow",[["transactions","Transactions","list"],["income","Income","trend"],["upcoming","Upcoming","clock"],["owed","Who owes you","people"]]],
-  ["Plan and grow",[["goals","Goals","target"],["investments","Investments","invest"],["budget","Budget plan","shield"],["bills","Bills","bolt"],["debts","Debts","card"]]],["Reports",[["summary","Summary","pulse"],["statements","Statements","csv"]]],["Planners",[["chat","Chat with Miya","chat"],["calc","Calculator","calc"],["settings","Settings","gear"]]]];
+const SIDE=[["Overview",[["home","Home","house"],["wallets","Wallets","wallet"],["calendar","Calendar","cal"]]],["Money flow",[["transactions","Transactions","list"],["income","Income","trend"],["upcoming","Upcoming","clock"],["recurring","Recurring","repeat"],["owed","Who owes you","people"]]],
+  ["Plan and grow",[["goals","Goals","target"],["investments","Investments","invest"],["challenges","Challenges","trophy"],["budget","Budget plan","shield"],["bills","Bills","bolt"],["debts","Debts","card"]]],["Reports",[["summary","Summary","pulse"],["statements","Statements","csv"]]],["Planners",[["chat","Chat with Miya","chat"],["calc","Calculator","calc"],["settings","Settings","gear"]]]];
 function navKey(){const t=S.tab;if(t==="wallets")return S.sub==="portfolio"?"investments":"wallets";if(t==="finance")return{goals:"goals",budgets:"budget",debts:"debts",bills:"bills",salary:"income"}[S.fin];if(t==="insights")return S.ins==="history"?"transactions":"summary";return t}
 function go(k){if(k==="chat")return openChat();if(k==="calc")return openCalc();if(k==="settings")return A.settings();const prev=navKey();
   if(k==="wallets"){S.tab="wallets";S.sub=""}else if(k==="investments"){S.tab="wallets";S.sub="portfolio"}
@@ -1083,17 +1106,19 @@ function go(k){if(k==="chat")return openChat();if(k==="calc")return openCalc();i
   else if(k==="summary"){S.tab="insights";S.ins="overview"}else{S.tab=k;S.sub=""}
   if(prev!==k)S.ym=ymOf(today());render();scrollTo(0,0)}
 function paintSide(){const k=navKey(),m=esc(S.core.mascot||"Miya");
-  $("#side").innerHTML=`<div class="sbrand"><div><b>Notebook</b><span>${S.book==="biz"?"Business":"Personal"}</span></div><button class="ib" data-a="collapse" aria-label="${document.body.classList.contains("collapsed")?"Expand":"Collapse"} sidebar">${ic(document.body.classList.contains("collapsed")?"r":"l")}</button></div>
+  $("#side").innerHTML=`<div class="sbrand"><div><b>Notebook</b><span>${S.book==="biz"?"Business":S.book==="fam"?"Family":"Personal"}</span></div><button class="ib" data-a="collapse" aria-label="${document.body.classList.contains("collapsed")?"Expand":"Collapse"} sidebar">${ic(document.body.classList.contains("collapsed")?"r":"l")}</button></div>
   ${SIDE.map(([h,items])=>`<div class="shead">${h}</div>${items.map(([id,l,icn])=>`<button class="sitem" data-a="go" data-id="${id}" ${k===id?'aria-current="page"':""} title="${esc(l.replace("Miya",m))}">${ic(icn)}<span class="lbl">${esc(l.replace("Miya",m))}</span></button>`).join("")}`).join("")}`}
 
 /* ---------- render ---------- */
 const TABS=[["home","Home"],["wallets","Wallets"],["insights","Insights"],["finance","Finance"],["more","More"]];
-const EXTRA=["calendar","transactions","income","upcoming","owed","statements"];
+const EXTRA=["calendar","transactions","income","upcoming","recurring","owed","statements","challenges"];
+let lastTabKey="",enterT=0;
 function render(){if(!S.core||(S.mode==="live"&&!S.acct))return;
   $("#nav").innerHTML=TABS.map(([id,l])=>`<button data-a="${id==="more"?"more":"tab"}" data-id="${id}" ${S.tab===id||(id==="more"&&EXTRA.includes(S.tab))?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${NAVI[id]}</svg>${l}</button>`).join("");
   $("#cb-in").placeholder=`Message ${S.core.mascot||"Miya"}`;
   const fx=document.activeElement?.id,sel=fx&&document.activeElement.selectionStart;
-  $("#main").innerHTML=({home:vHome,wallets:vWallets,insights:vInsights,finance:vFinance,calendar:vCalendar,transactions:vTransactions,income:vIncome,upcoming:vUpcoming,owed:vOwed,statements:vStatements}[S.tab]||vHome)();paintSide();
+  const tabKey=S.tab+"|"+S.sub+"|"+S.fin+"|"+S.ins,mainEl=$("#main");if(tabKey!==lastTabKey){mainEl.classList.remove("enter");void mainEl.offsetWidth;mainEl.classList.add("enter");clearTimeout(enterT);enterT=setTimeout(()=>mainEl.classList.remove("enter"),700);lastTabKey=tabKey}
+  $("#main").innerHTML=({home:vHome,wallets:vWallets,insights:vInsights,finance:vFinance,calendar:vCalendar,transactions:vTransactions,income:vIncome,upcoming:vUpcoming,recurring:vRecurring,challenges:vChallenges,owed:vOwed,statements:vStatements}[S.tab]||vHome)();paintSide();
   if(fx==="h-q"){const e=$("#h-q");e?.focus();try{e.setSelectionRange(sel,sel)}catch{}}
   $("#dock").hidden=false;$("#side").hidden=false;paintSaved()}
 function paintSaved(){document.querySelectorAll("[data-saved]").forEach(e=>e.textContent=S.mode==="live"&&saveState!=="Saved"?saveState:"")}
@@ -1395,7 +1420,7 @@ const A={
  moveW:x=>{const[id,d]=x.split(":"),L=S.core.wallets,i=L.findIndex(w=>w.id===id),j=i+ +d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];changed()},
  moveH:x=>{const[id,d]=x.split(":"),L=S.core.holdings,i=L.findIndex(w=>w.id===id),j=i+ +d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];changed()},
  xferFrom:id=>txForm(null,{type:"xfer",wallet:id,to:S.core.wallets.find(w=>w.id!==id)?.id}),expFrom:id=>txForm(null,{type:"exp",wallet:id}),incTo:id=>txForm(null,{type:"inc",wallet:id}),
- addMenu:()=>openSheet("Add",[["Expense","newExp","","outA"],["Income","newInc","","inA"],["Transfer or savings deposit","newXfer","","swap"],["Bill","addBill","","cal"],["Debt","addDebt","","card"],["Savings goal","addGoal","","target"],["Wallet","addWallet","","wallet"],["Investment","addHolding","","invest"],["Import a statement","importStmt","","csv"],["Update a balance","balCheck","","coin"]]),
+ addMenu:()=>openSheet("Add",[["Expense","newExp","","outA"],["Income","newInc","","inA"],["Transfer or savings deposit","newXfer","","swap"],["Bill","addBill","","cal"],["Debt","addDebt","","card"],["Savings goal","addGoal","","target"],["Wallet","addWallet","","wallet"],["Investment","addHolding","","invest"],...(window.RECEIPTS_ON?[["Scan a receipt","scanReceipt","","camera"]]:[]),["Split a bill","splitBill","","people"],["Import a statement","importStmt","","csv"],["Update a balance","balCheck","","coin"]]),
  addMenuAcct:()=>openSheet("Add account",[["Wallet","addWallet","","wallet"],["Investment","addHolding","","invest"]]),
  newExp:()=>txForm(null,{type:"exp"}),newInc:()=>txForm(null,{type:"inc"}),newXfer:()=>txForm(null,{type:"xfer",to:S.core.wallets[1]?.id}),
  finAdd:()=>({bills:A.addBill,debts:A.addDebt,budgets:A.addCat,goals:A.addGoal,salary:A.addIncome}[S.fin])(),
@@ -1403,7 +1428,7 @@ const A={
  purgeOne:id=>openForm({title:"Delete forever?",note:"This cannot be undone.",submit:"Delete forever",fields:[],onSave:()=>{S.core.trash=S.core.trash.filter(x=>x.id!==id);toast("Deleted forever")}}),
  emptyTrash:()=>openForm({title:"Delete everything forever?",note:"Everything in Recently deleted will be gone. This cannot be undone.",submit:"Delete all",fields:[],onSave:()=>{S.core.trash=[];toast("Recently deleted is empty")}}),
  alerts:()=>{const a=alerts(),d=$("#dlg");current=null;d.innerHTML=`<h2>Reminders</h2><div style="margin-top:8px">${a.map(x=>`<div class="row"><span class="tag ${x.lvl}">${x.lvl==="bad"?"Urgent":x.lvl==="warn"?"Soon":"Check"}</span><div class="grow"><div class="name">${esc(x.title)}</div><div class="small muted">${esc(x.sub)}</div></div>${x.key?`<button class="btn sm pri" data-a="payItem" data-id="${esc(x.key)}" data-close>Pay</button>`:x.pay?`<button class="btn sm pri" data-a="gotPay" data-id="${esc(x.pay)}" data-close>Mark received</button>`:""}</div>`).join("")||emptyBox("No reminders. You are all caught up.")}</div><p class="small muted" style="margin-block:10px">Reminders appear when you open the app.</p><div class="actions"><button class="btn" data-a="frmClose">Close</button></div>`;if(!d.open)d.showModal()},
- settings:()=>{const live=S.mode==="live";openSheet("Settings",[...(live?[["Name and PIN","editAcct","","user"]]:[]),["Rename "+(S.core.mascot||"Miya"),"mascotName","","heart"],[S.hide?"Show amounts":"Hide amounts","hide","",S.hide?"eye":"eyeoff"],["Categories and budgets","fin","budgets","pie"],["Recently deleted","goTrash","","trash"],...(dl?[["Save all records as CSV","csvAll","","csv"]]:[]),...(live&&S.acct.hash?[["Lock now","lockNow","","lock"]]:[]),["Switch account","switch","","people"],...(live?[["Delete account","delAcct","","trash",1]]:[])],live?`Signed in as <b>${esc(S.acct.name)}</b>`:"You are viewing sample data.")},
+ settings:()=>{const live=S.mode==="live";openSheet("Settings",[...(live?[["Name and PIN","editAcct","","user"]]:[]),["Appearance","theme","","sun"],["Arrange Home","homeEdit","","list"],["Rename "+(S.core.mascot||"Miya"),"mascotName","","heart"],[S.hide?"Show amounts":"Hide amounts","hide","",S.hide?"eye":"eyeoff"],["Categories and budgets","fin","budgets","pie"],["Recently deleted","goTrash","","trash"],...(dl?[["Save all records as CSV","csvAll","","csv"]]:[]),...(live&&S.acct.hash?[["Lock now","lockNow","","lock"]]:[]),["Switch account","switch","","people"],...(live?[["Delete account","delAcct","","trash",1]]:[])],live?`Signed in as <b>${esc(S.acct.name)}</b>`:"You are viewing sample data.")},
  goTrash:()=>{S.tab="wallets";S.sub="trash";render();scrollTo(0,0)},
  mascotName:()=>openForm({title:"Rename your Shih Tzu",fields:[{id:"name",label:"Name",value:S.core.mascot||"Miya"}],onSave:v=>{const n=v.name.trim().slice(0,20);if(!n)return fail("Enter a name.");S.core.mascot=n;toast(`Hi, ${n}!`)}}),
  frmClose:()=>{$("#dlg").close();current=null},
@@ -1597,6 +1622,212 @@ function calcUse(){const v=calcEval(CALC.expr);if(v===null||!Number.isFinite(v))
 Object.assign(A,{calc:id=>openCalc(id),calcKey:k=>calcKey(k),calcUse:()=>calcUse(),calcClose:()=>$("#calc").close()});
 document.addEventListener("keydown",e=>{const d=$("#calc");if(!d?.open||e.metaKey||e.ctrlKey||e.altKey)return;const m={"*":"×","x":"×","/":"÷","-":"−","+":"+","%":"%",".":".",",":".","(":"par",")":"par",Enter:"eq","=":"eq",Backspace:"del",Delete:"clr"};
   const k=/^\d$/.test(e.key)?e.key:m[e.key];if(k){e.preventDefault();if(k==="eq"&&calcEval(CALC.expr)!==null&&e.key==="Enter"&&/^-?[\d.]+$/.test(CALC.expr))return calcUse();calcKey(k)}});
+/* ---------- recurring records: rent, subscriptions, salary... recorded automatically ---------- */
+const WDN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function recurDates(r,from,to){const out=[];if(!r.start)return out;let d=r.start>from?r.start:from;
+  if(r.freq==="weekly"){const s=new Date(d+"T00:00:00");const shift=((+r.wd)-s.getDay()+7)%7;let x=addDays(d,shift);while(x<=to){if(x>=r.start)out.push(x);x=addDays(x,7)}}
+  else{let ym=ymOf(d);while(`${ym}-01`<=to){const x=clampDay(ym,+r.day||1);if(x>=r.start&&x>=from&&x<=to)out.push(x);ym=addM(ym,1)}}
+  return out}
+function recurNext(r){const t=today();return recurDates(r,addDays(t,1),addDays(t,400))[0]||null}
+/* Adds any recurring record that came due (up to 90 days back) and isn't recorded yet. Returns how many were added. */
+function runRecurring(){if(!S.core?.recur?.length)return 0;dedupeRecurring();const t=today(),from=addDays(t,-90),have=new Set(S.tx.filter(x=>x.ref&&x.ref.startsWith("rp:")).map(x=>x.ref));let n=0;
+  for(const r of S.core.recur){if(r.paused)continue;
+    for(const d of recurDates(r,from,t)){const ref=`rp:${r.id}|${d}`;if(have.has(ref))continue;
+      if(!S.core.wallets.some(w=>w.id===r.wallet))continue;
+      addTx({type:r.type,amt:r.amt,date:d,note:r.name,cat:r.type==="inc"?"kita":r.cat,wallet:r.wallet,ref,rp:r.id});have.add(ref);n++}}
+  return n}
+function recurForm(id){const r=S.core.recur.find(x=>x.id===id),isNew=!r;
+  openForm({title:isNew?"New recurring record":"Edit recurring record",submit:"Save",note:"MIYA records this for you automatically on each due date, so you don't have to type it every time.",fields:[
+    {id:"type",label:"Type",type:"select",value:r?.type||"exp",options:[["exp","Money out (rent, subscription, loan)"],["inc","Money in (salary, allowance)"]]},
+    {id:"name",label:"Name",value:r?.name||"",ph:"e.g. Netflix, Rent, Salary"},
+    {id:"amt",label:"Amount (₱)",type:"money",value:r?(r.amt/100).toFixed(2):"",ph:"0.00"},
+    {id:"cat",label:"Category",type:"select",value:r?.cat||S.core.cats[0]?.id,options:catOpts(),show:v=>v.type==="exp"},
+    {id:"wallet",label:"Wallet",type:"select",value:r?.wallet||S.core.wallets[0]?.id,options:walletOpts()},
+    {id:"freq",label:"How often",type:"select",value:r?.freq||"monthly",options:[["monthly","Every month"],["weekly","Every week"]]},
+    {id:"day",label:"Day of the month",type:"select",value:String(r?.day||1),options:Array.from({length:31},(_,i)=>[String(i+1),i+1===31?"31 (or last day)":String(i+1)]),show:v=>v.freq!=="weekly"},
+    {id:"wd",label:"Day of the week",type:"select",value:String(r?.wd??1),options:WDN.map((w,i)=>[String(i),w]),show:v=>v.freq==="weekly"},
+    {id:"start",label:"Starting from",type:"date",value:r?.start||today()}],
+    onDelete:isNew?null:()=>{S.core.recur=S.core.recur.filter(x=>x.id!==id);changed();toast("Recurring record removed. Records already made stay.")},
+    onSave:v=>{const amt=toC(v.amt);if(!v.name.trim())return fail("Give it a name.");if(!(amt>0))return fail("Type an amount.");if(!v.start)return fail("Pick a start date.");
+      const x={id:r?.id||uid(),type:v.type,name:v.name.trim().slice(0,60),amt,cat:v.type==="exp"?v.cat:"kita",wallet:v.wallet,freq:v.freq,day:+v.day,wd:+v.wd,start:v.start,paused:r?.paused||false};
+      if(isNew)S.core.recur.push(x);else Object.assign(r,x);const n=runRecurring();changed();
+      toast(n?`Saved. Added ${n} record${n===1?"":"s"} that ${n===1?"was":"were"} already due.`:`Saved. Next one: ${dShort(recurNext(x)||x.start)}.`)}})}
+function vRecurring(){const L=S.core.recur,mo=L.filter(r=>!r.paused),perMonth=t=>mo.filter(r=>r.type===t).reduce((a,r)=>a+(r.freq==="weekly"?Math.round(r.amt*52/12):r.amt),0);
+  return header({title:"Recurring",sub:`${mo.length} active`,right:gb("addRecur","plus","Add")})+`<div class="stack">${banners()}
+  <section class="card c-teal"><div class="cardtop">${cic("repeat")}<span class="sub" style="font-size:1.1rem">Every month, automatically</span></div>
+    <div class="big num" style="margin-top:8px">${peso(perMonth("exp"))}</div><div class="sub" style="margin-bottom:6px">goes out each month${perMonth("inc")?` · <b class="num">${peso(perMonth("inc"))}</b> comes in`:""}</div>
+    <div class="sub">Rent, subscriptions, loans and salary that repeat. MIYA records each one on its date so your balance stays right.</div></section>
+  <section class="panel">${L.length?L.map(r=>{const nx=recurNext(r);return `<div class="row"><span class="avatar">${ic(r.type==="inc"?"inA":"outA")}</span><div class="grow" style="min-width:0"><button class="linkish" data-a="editRecur" data-id="${r.id}">${esc(r.name)}</button>
+    <div class="small muted">${r.freq==="weekly"?`Every ${WDN[r.wd]}`:`Every month on the ${ordinal(r.day)}`} · ${esc(wName(r.wallet))}${r.paused?" · <b>Paused</b>":nx?` · next ${dShort(nx)}`:""}</div></div>
+    <div style="display:grid;justify-items:end;gap:6px;flex:none"><span class="amt num ${r.type==="inc"?"pos":""}">${r.type==="inc"?"+":"−"}${peso(r.amt).replace("−","")}</span><button class="btn sm" data-a="pauseRecur" data-id="${r.id}">${r.paused?"Resume":"Pause"}</button></div></div>`}).join("")
+    :emptyBox("Add things that repeat, like rent, Netflix, your phone plan or your salary. MIYA will record them for you on time.",`<button class="btn pri" data-a="addRecur">Add a recurring record</button>`)}</section></div>`}
+const ordinal=n=>n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");
+Object.assign(A,{addRecur:()=>recurForm(),editRecur:id=>recurForm(id),
+  pauseRecur:id=>{const r=S.core.recur.find(x=>x.id===id);if(!r)return;r.paused=!r.paused;if(!r.paused){const n=runRecurring();if(n)toast(`Resumed and added ${n} due record${n===1?"":"s"}.`)}changed()}});
+/* Two devices can add the same due record before they sync; keep only one of each. */
+function dedupeRecurring(){const seen=new Set();const before=S.tx.length;S.tx=S.tx.filter(x=>{if(!x.ref||!x.ref.startsWith("rp:"))return true;if(seen.has(x.ref))return false;seen.add(x.ref);return true});return before-S.tx.length}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.mode==="live"&&S.core&&!anyOpen()){const n=runRecurring();if(n){changed();toast(`Recorded ${n} recurring item${n===1?"":"s"} that came due.`)}}});
+/* ---------- reminder schedule for phone notifications (next 30 days, one entry per day) ---------- */
+function reminderSchedule(){if(!S.core)return[];const t=today(),end=addDays(t,30),m=ymOf(t),by={};
+  const items=[];for(let i=-6;i<=1;i++)items.push(...itemsFor(addM(m,i)).filter(x=>!S.core.paid[x.key]));
+  const add=(d,line)=>{if(d<t||d>end)return;(by[d]=by[d]||[]).push(line)};
+  for(const it of items){const amt=peso(it.amt);
+    if(it.due<t)add(t,`${it.name} ${amt} is overdue`);
+    else{add(it.due,`${it.name} ${amt} is due today`);if((it.remind??3)>=1)add(addDays(it.due,-1),`${it.name} ${amt} is due tomorrow`);
+      if((it.remind??3)>1)add(addDays(it.due,-(it.remind??3)),`${it.name} ${amt} is due in ${it.remind??3} days`)}}
+  for(const o of S.core.owed||[])if(o.due&&owedBal(o)>0)add(o.due,`${o.name} should pay you back ${peso(owedBal(o))} today`);
+  return Object.keys(by).sort().map(d=>{const L=[...new Set(by[d])];return{d,t:L.length===1?L[0]:`${L.length} reminders from ${S.core.mascot||"Miya"}`,b:L.length===1?"Tap to open MIYA.":L.join(" · ")}})}
+/* ---------- Home layout: hide or reorder sections (saved with your records, so it follows you across devices) ---------- */
+const HOME_PARTS=[["net","Net total"],["info","Income, due date, cycle and budget"],["wallets","Wallets and recent activity"],["challenge","Savings challenge"],["overview","This month overview"],["due","Due soon, budgets and goals"],["reminders","Reminders"]];
+const homeLayout=()=>{const h=S.core.home||{},order=[...(h.order||[]).filter(k=>HOME_PARTS.some(p=>p[0]===k)),...HOME_PARTS.map(p=>p[0]).filter(k=>!(h.order||[]).includes(k))];return{order,hide:new Set(h.hide||[])}};
+function homeBlocks(B){const{order,hide}=homeLayout();return order.filter(k=>!hide.has(k)&&B[k]).map(k=>{try{return B[k]()}catch(e){console.error(e);return""}}).join("\n")}
+function homeEdit(){const{order,hide}=homeLayout(),d=$("#dlg");current=null;
+  d.innerHTML=`<h2>Arrange Home</h2><p class="small muted" style="margin-top:4px">Show, hide and move sections. Your layout is saved with your account.</p>
+  <div class="sheetlist" style="margin-top:10px">${order.map((k,i)=>{const L=HOME_PARTS.find(p=>p[0]===k)[1];return `<div class="harr"><label style="display:flex;gap:10px;align-items:center;flex:1;min-width:0"><input type="checkbox" data-hpart="${k}" ${hide.has(k)?"":"checked"} style="width:auto"><span>${esc(L)}</span></label>
+    <button class="ib" data-a="homeMove" data-id="${k}|-1" aria-label="Move ${esc(L)} up" ${i?"":"disabled"}>${ic("up")}</button><button class="ib" data-a="homeMove" data-id="${k}|1" aria-label="Move ${esc(L)} down" ${i<order.length-1?"":"disabled"}>${ic("down")}</button></div>`}).join("")}</div>
+  <div class="actions"><button class="btn" data-a="homeReset">Reset</button><button class="btn pri" data-a="frmClose">Done</button></div>`;
+  d.onchange=ev=>{const t=ev.target;if(!t.dataset.hpart)return;const h=S.core.home=S.core.home||{};const set=new Set(h.hide||[]);t.checked?set.delete(t.dataset.hpart):set.add(t.dataset.hpart);h.hide=[...set];changed()};
+  if(!d.open)d.showModal()}
+/* Appearance: follow the phone, or always light / dark. Saved on this device. */
+function applyTheme(){const t=lsGetP("theme")||"auto";if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
+  const dark=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#1B1712":"#F1A24B")}
+applyTheme();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme)}catch{}
+Object.assign(A,{homeEdit:()=>homeEdit(),
+  homeMove:id=>{const[k,dir]=id.split("|"),{order}=homeLayout(),i=order.indexOf(k),j=i+(+dir);if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];S.core.home={...(S.core.home||{}),order};changed();homeEdit()},
+  homeReset:()=>{S.core.home={};changed();homeEdit()},
+  theme:()=>{const t=lsGetP("theme")||"auto";openSheet("Appearance",[["Automatic (follow my phone)","setTheme","auto","sun"],["Always light","setTheme","light","sun"],["Always dark","setTheme","dark","moon"]].map(x=>[x[0]+(x[2]===t?"  ✓":""),x[1],x[2],x[3]]),"Automatic switches to the dark look at night when your phone does.")},
+  setTheme:t=>{lsSetP("theme",t);applyTheme();toast(t==="auto"?"Following your phone":t==="dark"?"Dark look on":"Light look on")}});
+/* ---------- Miya's mood: sleepy late at night, worried about overdue bills or blown budgets, happy otherwise ---------- */
+function miyaMood(){try{const h=new Date().getHours();if(h>=22||h<6)return"sleepy";if(!S.core)return"happy";const t=today();
+  if(openItems().some(i=>i.due<t))return"worried";const ym=ymOf(t),by=spentBy(ym);if(S.core.cats.some(c=>S.core.budgets[c.id]&&(by[c.id]||0)>S.core.budgets[c.id]))return"worried";return"happy"}catch{return"happy"}}
+const moodText=()=>{const n=S.core?.mascot||"Miya",m=miyaMood();return m==="sleepy"?`${n} is sleepy. Time to rest!`:m==="worried"?`${n} is worried: a bill is overdue or a budget is over.`:`${n} is happy. You're on track!`};
+/* ---------- swipe a record left for Edit / Delete; pull down on Home to refresh (online version) ---------- */
+(()=>{let row=null,x0=0,y0=0,dx=0,horiz=null,ptr=null,pull=0;
+  const closeAll=except=>document.querySelectorAll(".row.swiped").forEach(r=>{if(r!==except){r.classList.remove("swiped");r.querySelector(".swipeact")?.remove();r.style.transform=""}});
+  document.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;horiz=null;pull=0;
+    row=e.target.closest(".row[data-tx]");if(!e.target.closest(".row.swiped"))closeAll(row)},{passive:true});
+  document.addEventListener("touchmove",e=>{const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;if(horiz===null&&(Math.abs(mx)>8||Math.abs(my)>8))horiz=Math.abs(mx)>Math.abs(my);
+    if(horiz&&row&&mx<0){dx=Math.max(mx,-110);row.style.transform=`translateX(${dx}px)`}
+    else if(horiz===false&&my>0&&scrollY<=0&&window.pullRefresh&&!anyOpen()&&$("#gate")?.hidden!==false){pull=my;if(!ptr){ptr=document.createElement("div");ptr.className="ptr";document.body.append(ptr)}ptr.textContent=pull>90?"Release to refresh":"Pull to refresh";ptr.classList.toggle("show",pull>30)}},{passive:true});
+  document.addEventListener("touchend",()=>{if(row){row.style.transform="";if(dx<-60&&!row.querySelector(".swipeact")){const id=row.dataset.tx,t=S.tx.find(x=>x.id===id);if(t){row.classList.add("swiped");row.insertAdjacentHTML("beforeend",`<span class="swipeact">${editBtn("editTx",id,t.note||"record")}${delBtn("tx",id,t.note||"record")}</span>`)}}}
+    if(ptr){const go=pull>90;ptr.textContent=go?"Refreshing…":"";if(!go)ptr.classList.remove("show");if(go)window.pullRefresh().finally(()=>{ptr?.remove();ptr=null});else{const p=ptr;setTimeout(()=>p.remove(),250);ptr=null}}
+    row=null;dx=0;pull=0},{passive:true})})();
+/* ---------- first-time setup for a new account: name, first wallet, salary, one budget ---------- */
+function needsWelcome(){const c=S.core;return S.mode==="live"&&c&&!c.onboarded&&!S.tx.length&&!c.incomes.length&&c.wallets.length<=1&&!(c.wallets[0]?.open)}
+let WZ={};
+function welcome(step=0){const d=$("#dlg"),n=esc(S.core.mascot||"Miya"),steps=4;current=null;
+  const dots=`<div class="wzdots">${Array.from({length:steps},(_,i)=>`<i class="${i<=step?"on":""}"></i>`).join("")}</div>`;
+  const body=[
+    `<h2>Welcome to MIYA!</h2><p class="small muted" style="margin-top:6px">Hi, I'm ${n}! Let's set things up in 4 quick steps. You can change everything later.</p><div class="form" style="margin-top:12px"><div class="fld"><label for="wz-name">What should I call you?</label><input id="wz-name" maxlength="60" value="${esc(WZ.name??S.acct?.name??"")}" autocomplete="off"></div></div>`,
+    `<h2>Your first wallet</h2><p class="small muted" style="margin-top:6px">Where do you keep most of your money? Add the others later.</p><div class="form" style="margin-top:12px"><div class="fld"><label for="wz-wn">Wallet name</label><input id="wz-wn" maxlength="40" value="${esc(WZ.wn??"Cash")}" placeholder="e.g. Cash, GCash, BDO"></div><div class="fld"><label for="wz-wb">How much is in it now? (₱)</label><div class="mrow"><input id="wz-wb" inputmode="decimal" value="${esc(WZ.wb??"")}" placeholder="0.00"><button type="button" class="ib" data-a="calc" data-id="wz-wb" aria-label="Calculator">${ic("calc")}</button></div></div></div>`,
+    `<h2>Your salary</h2><p class="small muted" style="margin-top:6px">So I can tell you how much is left until payday. Skip if you don't have one.</p><div class="form" style="margin-top:12px"><div class="fld"><label for="wz-sa">Amount per payday (₱)</label><div class="mrow"><input id="wz-sa" inputmode="decimal" value="${esc(WZ.sa??"")}" placeholder="e.g. 15000"><button type="button" class="ib" data-a="calc" data-id="wz-sa" aria-label="Calculator">${ic("calc")}</button></div></div><div class="fld"><label for="wz-sd">Paydays</label><input id="wz-sd" value="${esc(WZ.sd??"15, 30")}" placeholder="15, 30"><span class="hint2">Days of the month, separated by commas.</span></div></div>`,
+    `<h2>One budget to start</h2><p class="small muted" style="margin-top:6px">Pick the spending you most want to watch. I'll warn you before you go over.</p><div class="form" style="margin-top:12px"><div class="fld"><label for="wz-bc">Category</label><select id="wz-bc">${S.core.cats.map(c=>`<option value="${c.id}" ${(WZ.bc||"pagkain")===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div><div class="fld"><label for="wz-ba">Monthly budget (₱)</label><div class="mrow"><input id="wz-ba" inputmode="decimal" value="${esc(WZ.ba??"")}" placeholder="e.g. 5000"><button type="button" class="ib" data-a="calc" data-id="wz-ba" aria-label="Calculator">${ic("calc")}</button></div></div></div>`][step];
+  d.innerHTML=`<div class="wzhead">${dog({mood:"happy"})}${dots}</div>${body}<p class="err" id="wz-err" hidden></p>
+  <div class="actions">${step?`<button class="btn" data-a="wzGo" data-id="${step-1}">Back</button>`:`<button class="btn" data-a="wzSkip">Skip setup</button>`}${step===2||step===3?`<button class="btn" data-a="wzGo" data-id="${step+1}" data-skip="1">Skip</button>`:""}<button class="btn pri" data-a="wzGo" data-id="${step+1}">${step===steps-1?"Finish":"Next"}</button></div>`;
+  WZ.step=step;if(!d.open)d.showModal();d.querySelector("input")?.focus()}
+function wzRead(){const v=id=>$("#"+id)?.value;const s=WZ.step;if(s===0)WZ.name=v("wz-name");if(s===1){WZ.wn=v("wz-wn");WZ.wb=v("wz-wb")}if(s===2){WZ.sa=v("wz-sa");WZ.sd=v("wz-sd")}if(s===3){WZ.bc=v("wz-bc");WZ.ba=v("wz-ba")}}
+function wzErr(m){const e=$("#wz-err");e.textContent=m;e.hidden=!m;return false}
+function wzCheck(skip){const s=WZ.step;if(skip)return true;
+  if(s===1){if(!String(WZ.wn||"").trim())return wzErr("Give your wallet a name.");if(String(WZ.wb||"").trim()&&Number.isNaN(toC(WZ.wb)))return wzErr("Type the amount as a number, like 2500.")}
+  if(s===2&&String(WZ.sa||"").trim()){if(!(toC(WZ.sa)>0))return wzErr("Type your salary as a number.");const days=String(WZ.sd||"").split(/[,\s]+/).filter(Boolean).map(Number);if(!days.length||days.some(d=>!(d>=1&&d<=31)))return wzErr("Paydays are days from 1 to 31, like 15, 30.")}
+  if(s===3&&String(WZ.ba||"").trim()&&!(toC(WZ.ba)>0))return wzErr("Type the budget as a number.");return true}
+function wzFinish(){const c=S.core;if(String(WZ.name||"").trim()&&S.acct){S.acct.name=WZ.name.trim().slice(0,60);try{backend.setAccounts(clean(S.accounts))}catch{}}
+  const w=c.wallets[0]||(c.wallets[0]={id:uid(),type:"gastos",open:0,target:0});w.name=String(WZ.wn||"Cash").trim().slice(0,40)||"Cash";if(String(WZ.wb||"").trim())setWalletBalance(w,toC(WZ.wb));
+  if(!WZ.skip2&&toC(WZ.sa)>0){const days=String(WZ.sd||"15, 30").split(/[,\s]+/).filter(Boolean).map(Number);c.incomes.push({id:uid(),start:ymOf(today()),name:"Salary",amt:toC(WZ.sa),days,wallet:w.id})}
+  if(!WZ.skip3&&toC(WZ.ba)>0)c.budgets[WZ.bc]=toC(WZ.ba);
+  c.onboarded=true;WZ={};closeForm();changed();toast(`All set! ${c.mascot||"Miya"} is ready to help.`)}
+Object.assign(A,{wzGo:(id,el)=>{wzRead();const to=+id,skip=!!el?.dataset?.skip;if(to>WZ.step&&!wzCheck(skip))return;if(skip&&WZ.step===2)WZ.skip2=true;else if(WZ.step===2&&to>2)WZ.skip2=false;if(skip&&WZ.step===3)WZ.skip3=true;else if(WZ.step===3&&to>3)WZ.skip3=false;if(to>=4)return wzFinish();welcome(to)},
+  wzSkip:()=>{S.core.onboarded=true;WZ={};closeForm();changed()},welcome:()=>{WZ={};welcome(0)}});
+/* ---------- savings challenges: streaks, paw badges, Miya celebrates ---------- */
+const CH_TYPES={
+  week52:{name:"52-week challenge",desc:"Save a little more each week: week 1 is the base amount, week 2 is twice that, and so on for 52 weeks.",unit:"week"},
+  daily:{name:"Daily savings",desc:"Set aside the same small amount every day.",unit:"day"},
+  nospend:{name:"No-spend days",desc:"Count the days you don't spend on extras. Bills don't count.",unit:"day"}};
+const BADGES=[[3,"3 in a row"],[7,"1 week streak"],[14,"2 week streak"],[30,"30 days strong"],[52,"52 check-ins"],[100,"100 club"],[365,"Full year!"]];
+const chPeriod=(c,d=today())=>c.type==="week52"?Math.floor(dayDiff(c.start,d)/7)+1:dayDiff(c.start,d)+1;
+const chKey=(c,d=today())=>c.type==="week52"?`w${chPeriod(c,d)}`:d;
+const chAmt=(c,d=today())=>c.type==="week52"?c.base*chPeriod(c,d):c.type==="daily"?c.base:0;
+const chTotal=c=>Object.values(c.log||{}).reduce((a,v)=>a+(+v||0),0);
+const chCount=c=>Object.keys(c.log||{}).length;
+function chStreak(c){const t=today();let n=0;
+  if(c.type==="week52"){let w=chPeriod(c,t);if(!c.log[`w${w}`])w--;while(w>0&&c.log[`w${w}`]){n++;w--}return n}
+  let d=c.log[t]!==undefined?t:addDays(t,-1);while(d>=c.start&&c.log[d]!==undefined){n++;d=addDays(d,-1)}return n}
+const chTarget=c=>c.type==="week52"?c.base*52*53/2:c.type==="daily"?c.base*365:0;
+const chDone=c=>c.log?.[chKey(c)]!==undefined;
+function chBlock(){const L=(S.core.challenges||[]).filter(c=>!c.ended);if(!L.length)return"";const c=L[0],st=chStreak(c),tgt=chTarget(c),tot=chTotal(c),done=chDone(c);
+  return `<section class="card c-purple"><div class="cardtop">${cic("sav")}<span class="sub" style="font-size:1.1rem">${esc(CH_TYPES[c.type].name)}</span><span class="sp"></span><span class="chip" title="Streak">${PAW}<span class="num">${st}</span></span></div>
+  ${c.type==="nospend"?`<div class="big num" style="margin-top:8px">${chCount(c)} day${chCount(c)===1?"":"s"}</div><div class="sub">without extra spending</div>`
+   :`<div class="big num" style="margin-top:8px">${peso(tot)}</div><div class="sub">saved of ${peso(tgt)}</div><div class="bar" style="margin-top:8px;background:rgb(255 255 255 / .25)"><i class="good" style="width:${tgt?Math.min(100,tot/tgt*100):0}%;background:#fff"></i></div>`}
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${done?`<span class="sub"><b>Done for this ${CH_TYPES[c.type].unit}!</b> Come back ${c.type==="week52"?"next week":"tomorrow"}.</span>`
+   :`<button class="btn pri sm" data-a="chCheck" data-id="${c.id}">${c.type==="nospend"?"I didn't spend today":`I saved ${peso(chAmt(c))} ${c.type==="week52"?"this week":"today"}`}</button>`}<button class="btn sm" data-a="go" data-id="challenges">See all</button></div></section>`}
+function vChallenges(){const L=S.core.challenges||[];
+  return header({title:"Challenges",sub:"Build a saving habit",right:gb("chNew","plus","Start")})+`<div class="stack">${banners()}
+  ${L.filter(c=>!c.ended).map(c=>{const st=chStreak(c),got=BADGES.filter(([n])=>Math.max(st,chCount(c))>=n);return `<section class="panel"><header><h2>${esc(CH_TYPES[c.type].name)}</h2><button class="link" data-a="chMenu" data-id="${c.id}">${ic("dots")}</button></header>
+    <p class="small muted">${esc(CH_TYPES[c.type].desc)}${c.base?` Base amount: ${peso(c.base)}.`:""} Started ${dShort(c.start)}.</p>
+    <div class="tiles" style="margin-top:8px"><div class="tile"><div class="label">Streak</div><span class="v num">${st}</span></div><div class="tile"><div class="label">Check-ins</div><span class="v num">${chCount(c)}</span></div>${c.type!=="nospend"?`<div class="tile"><div class="label">Saved</div><span class="v num">${peso(chTotal(c))}</span></div>`:""}</div>
+    <div class="badges">${BADGES.map(([n,l])=>`<span class="badge ${got.some(g=>g[0]===n)?"on":""}" title="${esc(l)}">${PAW}<b>${n}</b></span>`).join("")}</div>
+    ${chDone(c)?`<p class="small" style="margin-top:8px"><b>Done for this ${CH_TYPES[c.type].unit}.</b></p>`:`<button class="btn pri" style="margin-top:10px" data-a="chCheck" data-id="${c.id}">${c.type==="nospend"?"I didn't spend today":`I saved ${peso(chAmt(c))}`}</button>`}</section>`}).join("")
+  ||emptyBox("Start a challenge and Miya will cheer you on. Try the 52-week challenge or save ₱20 a day.",`<button class="btn pri" data-a="chNew">Start a challenge</button>`)}
+  ${L.some(c=>c.ended)?`<section class="panel"><header><h2>Finished</h2></header>${L.filter(c=>c.ended).map(c=>`<div class="row"><div class="grow"><div class="name">${esc(CH_TYPES[c.type].name)}</div><div class="small muted">${dShort(c.start)} – ${dShort(c.ended)} · ${chCount(c)} check-ins${c.type!=="nospend"?` · ${peso(chTotal(c))} saved`:""}</div></div></div>`).join("")}</section>`:""}</div>`}
+function chForm(){openForm({title:"Start a challenge",submit:"Start",fields:[
+    {id:"type",label:"Challenge",type:"select",value:"week52",options:Object.entries(CH_TYPES).map(([k,v])=>[k,v.name])},
+    {id:"base",label:"Base amount (₱)",type:"money",value:"20",hint:"52-week: week 1 = ₱20, week 2 = ₱40… total ₱27,560. Daily: this much every day.",show:v=>v.type!=="nospend"},
+    {id:"goal",label:"Put the savings into (optional)",type:"select",value:"",options:[["","Just keep count"],...S.core.goals.map(g=>[g.id,"Goal: "+g.name])],show:v=>v.type!=="nospend"}],
+  onSave:v=>{const base=v.type==="nospend"?0:toC(v.base);if(v.type!=="nospend"&&!(base>0))return fail("Type a base amount.");
+    S.core.challenges=S.core.challenges||[];S.core.challenges.unshift({id:uid(),type:v.type,base,goal:v.goal||"",start:today(),log:{}});
+    toast(`Challenge started! ${S.core.mascot||"Miya"} believes in you.`);go("challenges")}})}
+function chCheck(id){const c=(S.core.challenges||[]).find(x=>x.id===id);if(!c||chDone(c))return;const before=Math.max(chStreak(c),chCount(c)),amt=chAmt(c);
+  c.log={...c.log,[chKey(c)]:amt};
+  if(amt&&c.goal){const g=S.core.goals.find(x=>x.id===c.goal);if(g)g.log=[...(g.log||[]),{id:uid(),amt,date:today(),note:CH_TYPES[c.type].name}]}
+  const after=Math.max(chStreak(c),chCount(c)),badge=BADGES.find(([n])=>before<n&&after>=n);changed();
+  if(badge){celebrate();toast(`New badge: ${badge[1]}! ${S.core.mascot||"Miya"} is so proud of you!`)}else toast(amt?`Saved ${peso(amt)}. Streak: ${chStreak(c)}!`:`Nice! ${chCount(c)} no-spend day${chCount(c)===1?"":"s"}.`)}
+function celebrate(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const w=document.createElement("div");w.className="confetti";w.setAttribute("aria-hidden","true");
+  const C=["#F1A24B","#3AA65A","#EC5F84","#4A86E8","#F2B926","#9B6FD8"];w.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${C[i%6]};animation-delay:${Math.random()*.4}s;transform:rotate(${Math.random()*360}deg)"></i>`).join("");
+  document.body.append(w);setTimeout(()=>w.remove(),2600)}
+
+/* ---------- split a bill: your share is spending, each friend's share goes to Who owes you ---------- */
+function splitForm(){openForm({title:"Split a bill",submit:"Split",note:"You paid the whole bill. Your share is recorded as spending, and each friend's share is added to Who owes you.",fields:[
+    {id:"note",label:"What for",ph:"e.g. Samgyup dinner"},
+    {id:"amt",label:"Total bill (₱)",type:"money",ph:"0.00"},
+    {id:"names",label:"Friends who owe you a share",ph:"e.g. Ben, Carla, Dan",hint:"Separate names with commas. You are counted too."},
+    {id:"cat",label:"Category for your share",type:"select",value:S.core.cats.some(c=>c.id==="pagkain")?"pagkain":S.core.cats[0]?.id,options:catOpts()},
+    {id:"wallet",label:"Paid from",type:"select",value:S.core.wallets[0]?.id,options:walletOpts()},
+    {id:"date",label:"Date",type:"date",value:today()},
+    {id:"due",label:"Ask them to pay back by (optional)",type:"date",value:""}],
+  onSave:v=>{const tot=toC(v.amt),names=[...new Set(String(v.names).split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))].slice(0,30);
+    if(!(tot>0))return fail("Type the total bill.");if(!names.length)return fail("Add at least one friend.");
+    const n=names.length+1,share=Math.floor(tot/n),mine=tot-share*names.length,what=v.note.trim()||"Shared bill";
+    addTx({type:"exp",amt:mine,date:v.date||today(),cat:v.cat,note:`${what} (my share)`,wallet:v.wallet});
+    for(const nm of names){const x={id:uid(),name:nm.slice(0,40),amt:share,note:`Split: ${what}`,date:v.date||today(),due:v.due||"",log:[]};
+      x.lentTx=addTx({type:"exp",amt:share,date:x.date,cat:"owed",note:`Lent to ${x.name}`,wallet:v.wallet,rec:x.id}).id;S.core.owed.push(x)}
+    toast(`Split ${peso(tot)} ${n} ways: ${peso(share)} each. Added ${names.length} to Who owes you.`)}})}
+
+/* ---------- monthly report card: a picture you can save or share ---------- */
+async function reportCard(ym){const r=report(ym),M=MONTHS[+ym.slice(5)-1],name=S.core.mascot||"Miya",kept=r.inc-r.exp,top=r.cats[0];
+  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+  const grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#FBD39B");grad.addColorStop(1,"#E07A1F");g.fillStyle=grad;g.fillRect(0,0,W,H);
+  const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(dog({mood:kept>=0?"happy":"worried"}).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" '));
+  await new Promise(ok=>{img.onload=ok;img.onerror=ok});try{g.drawImage(img,W/2-150,70,300,300)}catch{}
+  const P=v=>"₱"+(Math.abs(v)/100).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+  g.fillStyle="#3B2418";g.textAlign="center";g.font="900 76px system-ui,-apple-system,sans-serif";g.fillText(`${M} ${ym.slice(0,4)}`,W/2,450);
+  g.font="700 40px system-ui,-apple-system,sans-serif";g.fillText("My MIYA report card",W/2,510);
+  const card=(y,label,val,col)=>{g.fillStyle="rgba(255,253,248,.92)";const x=90,w=W-180,h=150,rr=36;g.beginPath();g.roundRect?g.roundRect(x,y,w,h,rr):g.rect(x,y,w,h);g.fill();
+    g.textAlign="left";g.fillStyle="#7A5B45";g.font="700 34px system-ui,-apple-system,sans-serif";g.fillText(label,x+44,y+62);g.fillStyle=col||"#3B2418";g.font="900 58px system-ui,-apple-system,sans-serif";g.fillText(val,x+44,y+124)};
+  card(570,"Money in",P(r.inc),"#2E7A3F");card(740,"Money out",P(r.exp),"#B23A2E");card(910,kept>=0?"Kept":"Overspent",P(kept),kept>=0?"#2E7A3F":"#B23A2E");
+  card(1080,"Biggest category",top?`${catName(top.id)} · ${P(top.amt)}`:"—");
+  g.textAlign="center";g.fillStyle="#3B2418";g.font="800 34px system-ui,-apple-system,sans-serif";g.fillText(kept>=0?`${name} says: woof, nice month!`:`${name} says: next month is a fresh start!`,W/2,1290);
+  const blob=await new Promise(ok=>cv.toBlob(ok,"image/png")),file=`miya-report-${ym}.png`,url=URL.createObjectURL(blob);
+  const d=$("#dlg");current=null;d.innerHTML=`<h2>${M} report card</h2><img src="${url}" alt="${esc(M)} report card: money in ${esc(P(r.inc))}, money out ${esc(P(r.exp))}" style="width:100%;border-radius:18px;margin-top:10px">
+    <p class="small muted" style="margin-top:8px">On a phone, you can also press and hold the picture to save it.</p>
+    <div class="actions"><button class="btn" data-a="frmClose">Close</button>${navigator.canShare?.({files:[new File([blob],file,{type:"image/png"})]})?`<button class="btn" data-a="rcShare">Share</button>`:""}<button class="btn pri" data-a="rcSave">Save picture</button></div>`;
+  RC={blob,file,url};if(!d.open)d.showModal()}
+let RC=null;
+Object.assign(A,{chNew:()=>chForm(),chCheck:id=>chCheck(id),
+  chMenu:id=>openSheet("Challenge",[["End this challenge","chEnd",id,"close",1]]),
+  chEnd:id=>{const c=(S.core.challenges||[]).find(x=>x.id===id);if(c){c.ended=today();changed();toast("Challenge ended. Great effort!")}},
+  splitBill:()=>splitForm(),reportCard:ym=>reportCard(ym||addM(ymOf(today()),-1)),
+  rcShare:async()=>{try{await navigator.share({files:[new File([RC.blob],RC.file,{type:"image/png"})],title:"My MIYA report card"})}catch{}},
+  rcSave:async()=>{try{if(dl){await dl.save({filename:RC.file,data:RC.blob,mimeType:"image/png"});toast("Saved");return}}catch{}const a=document.createElement("a");a.href=RC.url;a.download=RC.file;document.body.append(a);a.click();a.remove();toast("Saved")}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;if(b.dataset.a==="recapList")e.stopPropagation();if(b.hasAttribute("data-close")&&$("#dlg").open)$("#dlg").close();A[b.dataset.a]?.(b.dataset.id,b)},true);
 document.addEventListener("change",e=>{const c=e.target.dataset.c;
   if(c==="filter"||c==="typeF"||c==="ovPer"||c==="stW"){S[c]=e.target.value;render()}else if(c==="homePer"){S.homePer=e.target.value;S.homeOff=0;render()}else if(current&&e.target.closest("#frm"))syncForm()});
@@ -1631,8 +1862,8 @@ function sbBackend(sb,uid){const q=async p=>{const r=await p;if(r.error)throw db
   async setAccounts(list){const a=list[0];await q(sb.from("profiles").update({name:String(a.name).slice(0,60),pin_hash:a.hash||null,pin_salt:a.salt,has_biz:!!a.biz}).eq("id",uid))},
   async getLedger(id){const[c,m]=await Promise.all([q(sb.from("ledgers").select("core").eq("id",id).maybeSingle()),q(sb.from("ledger_months").select("ym,list").eq("ledger_id",id))]);
     const o={};(m||[]).forEach(r=>o[r.ym]=clean(r.list||[]));return{core:c?clean(c.core):null,months:o}},
-  async saveCore(id,core){await q(sb.from("ledgers").upsert({id,user_id:uid,core,updated_at:new Date().toISOString()}))},
-  async saveMonth(id,ym,list){await q(sb.from("ledger_months").upsert({ledger_id:id,ym,user_id:uid,list,updated_at:new Date().toISOString()}))},
+  async saveCore(id,core){await q(sb.from("ledgers").upsert({id,user_id:id.split(":")[0],core,updated_at:new Date().toISOString()}))},
+  async saveMonth(id,ym,list){await q(sb.from("ledger_months").upsert({ledger_id:id,ym,user_id:id.split(":")[0],list,updated_at:new Date().toISOString()}))},
   async delMonth(id,ym){await q(sb.from("ledger_months").delete().eq("ledger_id",id).eq("ym",ym))},
   async delAcct(id){await q(sb.from("ledgers").delete().eq("id",id))},
   watch(id,cb){const ch=sb.channel("ledger-"+id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"ledgers",filter:`id=eq.${id}`},p=>{if(p?.new?.core)cb(p.new.core)}).subscribe();return()=>{try{sb.removeChannel(ch)}catch{}}}}}
@@ -1643,6 +1874,38 @@ const fmtDay=ms=>{const d=new Date(ms);return `${MON[d.getMonth()]} ${d.getDate(
 async function refreshProfile(){const r=await SB.from("profiles").select("*").eq("id",UID).single();if(!r.error&&r.data){PROFILE=r.data;if(S.accounts[0])S.accounts[0].profile=r.data}return PROFILE}
 function gateMsg(m,bad=true){const e=$("#sb-msg");if(e){e.textContent=m;e.hidden=false;e.className=bad?"err":"muted small"}}
 
+/* ---------- offline copy ----------
+   The last loaded records stay on this device, so MIYA opens without internet.
+   Changes made offline wait in an outbox and sync automatically when the connection returns. */
+let isOffline=false;
+const OFF={k:(...p)=>"miya:"+UID+":"+p.join(":"),
+  get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},
+  netErr:e=>!navigator.onLine||e instanceof TypeError||/fetch|network|load failed|timeout/i.test(String(e?.message||e||"")),
+  clear(uid){try{Object.keys(localStorage).filter(k=>k.startsWith("miya:"+uid+":")).forEach(k=>localStorage.removeItem(k));localStorage.removeItem("miya:last")}catch{}}};
+function setOffline(v){if(isOffline===v)return;isOffline=v;if(S.core)render()}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new TypeError("network timeout")),ms))]);
+function offlineBackend(b){
+  const led=id=>OFF.get(OFF.k("led",id))||{core:null,months:{}},putLed=(id,f)=>{const l=led(id);f(l);OFF.set(OFF.k("led",id),l)};
+  const outbox=()=>OFF.get(OFF.k("outbox"))||[];
+  const queue=op=>{const q=outbox(),key=op.kind+"|"+op.id+"|"+(op.ym||"");const i=q.findIndex(x=>x.key===key);if(i>=0)q.splice(i,1);q.push({...op,key});OFF.set(OFF.k("outbox"),q);setOffline(true)};
+  const run=op=>op.kind==="core"?b.saveCore(op.id,op.core):op.kind==="month"?b.saveMonth(op.id,op.ym,op.list):b.delMonth(op.id,op.ym);
+  let flushing=null;
+  async function flush(){if(flushing)return flushing;flushing=(async()=>{const q=outbox();if(!q.length){setOffline(false);return true}
+      while(q.length){try{await withTimeout(run(q[0]),10000);q.shift();OFF.set(OFF.k("outbox"),q)}catch(e){if(OFF.netErr(e)){setOffline(true);return false}throw e}}
+      setOffline(false);return true})();try{return await flushing}finally{flushing=null}}
+  const write=async(op,local)=>{local();if(outbox().length){queue(op);flush().catch(()=>{});return}
+    try{await withTimeout(run(op),10000)}catch(e){if(OFF.netErr(e)){queue(op);return}throw e}};
+  return{...b,flush,pending:()=>outbox().length,
+    async getAccounts(){try{const a=await withTimeout(b.getAccounts(),8000);OFF.set(OFF.k("acct"),a);try{localStorage.setItem("miya:last",UID)}catch{}return a}
+      catch(e){const c=OFF.get(OFF.k("acct"));if(c&&OFF.netErr(e)){setOffline(true);return c}throw e}},
+    async getLedger(id){try{if(!(await flush()))throw new TypeError("offline");const l=await withTimeout(b.getLedger(id),10000);OFF.set(OFF.k("led",id),l);return l}
+      catch(e){const c=led(id);if(c.core&&OFF.netErr(e)){setOffline(true);return c}throw e}},
+    saveCore:(id,core)=>write({kind:"core",id,core},()=>putLed(id,l=>{l.core=core})),
+    saveMonth:(id,ym,list)=>write({kind:"month",id,ym,list},()=>putLed(id,l=>{l.months[ym]=list})),
+    delMonth:(id,ym)=>write({kind:"del",id,ym},()=>putLed(id,l=>{delete l.months[ym]}))}}
+addEventListener("online",()=>{if(backend?.flush)backend.flush().then(ok=>{if(ok&&S.mode==="live")toast("Back online. Your changes are synced.")},e=>{saveErr=saveErrText(e);render()})});
+addEventListener("offline",()=>setOffline(true));
 async function boot(){
   if(!window.supabase||!CFG.SUPABASE_URL||/YOUR-/.test(CFG.SUPABASE_URL+CFG.SUPABASE_ANON_KEY)){S.ready=true;showGate("setup");return}
   SB=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -1653,26 +1916,108 @@ async function boot(){
   SB.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")showGate("reset")});
   const{data:{session}}=await SB.auth.getSession();S.ready=true;
   if(/type=recovery/.test(location.hash))return showGate("reset");
-  if(!session)return showGate("signin");
+  if(!session){const last=(()=>{try{return localStorage.getItem("miya:last")}catch{return null}})();
+    if(last&&!navigator.onLine){UID=last;const acct=OFF.get(OFF.k("acct"));if(acct)return afterLogin({id:last})}
+    return showGate("signin")}
   await afterLogin(session.user)}
-async function afterLogin(user){UID=user.id;backend=sbBackend(SB,UID);S.local=false;
+async function afterLogin(user){UID=user.id;backend=offlineBackend(sbBackend(SB,UID));S.local=false;
   try{S.accounts=await backend.getAccounts()}catch{showGate("signin");gateMsg("Could not load your account. Check your internet and try again.");return}
   PROFILE=S.accounts[0].profile;SB.from("profiles").update({last_seen:new Date().toISOString()}).eq("id",UID).then(()=>{},()=>{});
   const qs=new URLSearchParams(location.search);if(qs.has("paid")){history.replaceState(null,"",location.pathname);if(qs.get("paid")==="1")return waitForPayment()}
-  continueIn()}
+  continueIn();setTimeout(()=>{if(S.mode==="live"&&!anyOpen())famInvites()},1800)}
 function continueIn(){const a=S.accounts[0];if(!accessInfo(PROFILE).ok)return showGate("paywall");if(a.hash)return showGate("pin",a);openAcct(a)}
 async function openAcct(a,book="personal"){try{const lid=book==="biz"?a.biz:a.id;let l=await backend.getLedger(lid);
     if(!l.core){const c=newCore();await backend.saveCore(lid,clean(c));l={core:c,months:{}}}
     await enter(a,fix(l.core),l.months||{},book,lid);$("#gate").hidden=true}
   catch(e){console.error(e);toast("Could not open your records. Check your internet and try again.")}}
-async function switchBook(b){if(S.mode!=="live"){toast("Create an account to keep a separate Business book.");return}if(b===S.book)return;
+async function switchBook(b){if(b==="fam")return switchFamily();if(S.mode!=="live"){toast("Create an account to keep a separate Business book.");return}if(b===S.book)return;
   try{await settle();const a=S.acct;if(b==="biz"&&!a.biz){a.biz=a.id.replace(/:personal$/,":biz");await backend.setAccounts(S.accounts);const c=newCore();c.mascot=S.core.mascot;c.cats=[...c.cats.filter(x=>!["pamilya","luho"].includes(x.id)),{id:"supplies",name:"Supplies"},{id:"staff",name:"Staff and wages"},{id:"marketing",name:"Marketing"}];await backend.saveCore(a.biz,clean(c))}
     const lid=b==="biz"?a.biz:a.id,l=await backend.getLedger(lid);await enter(a,fix(l.core||newCore()),l.months||{},b,lid);toast(b==="biz"?"Business book":"Personal book")}
   catch{toast("Could not switch books. Try again.")}}
-async function signOut(){try{await settle()}catch{}unwatch();unwatch=()=>{};try{await SB.auth.signOut()}catch{}
+async function signOut(){try{await settle()}catch{}if(backend?.pending?.()){try{await backend.flush()}catch{}if(backend?.pending?.()&&!confirm("Some changes haven't synced yet because you're offline. Sign out anyway and lose them?"))return}try{const sub=await pushSub();if(sub){await SB.from("push_subs").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe()}const c=await caches.open("miya-reminders");await c.delete("schedule")}catch{}unwatch();unwatch=()=>{};try{await SB.auth.signOut()}catch{}OFF.clear(UID);
   S.acct=null;S.core=null;S.tx=[];S.mode="demo";S.book="personal";S.lid=null;PROFILE=null;UID=null;chatTurns=[];$("#main").innerHTML="";showGate("signin")}
 function leave(){signOut()}
 
+/* ---------- phone notifications ----------
+   The phone signs up with the miya-push function. The app saves the next 30 days of reminders on the phone (for the
+   notification text) and on the server (so it knows which mornings to wake the phone). */
+const PUSH_URL=()=>CFG.SUPABASE_URL+"/functions/v1/miya-push";
+const pushSupported=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isInstalled=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const u8=b64=>{const s=atob(b64.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((b64.length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+async function pushSub(){if(!pushSupported())return null;const r=await navigator.serviceWorker.getRegistration();return r?await r.pushManager.getSubscription():null}
+async function pushOn(){
+  if(!pushSupported())return isIOS()&&!isInstalled()?pushHelp():alertBox("Notifications aren't supported in this browser. Try Chrome on Android, or Safari on iPhone after adding MIYA to your Home Screen.");
+  if(isIOS()&&!isInstalled())return pushHelp();
+  const perm=await Notification.requestPermission();if(perm!=="granted")return alertBox("Notifications are blocked. Turn them on for MIYA in your phone's Settings, then try again.");
+  try{const reg=await navigator.serviceWorker.ready,k=await fetch(PUSH_URL()+"/key").then(r=>r.json());
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k.publicKey)}),j=sub.toJSON();
+    const r=await SB.from("push_subs").upsert({endpoint:j.endpoint,user_id:UID,p256dh:j.keys.p256dh,auth:j.keys.auth,schedule:[],updated_at:new Date().toISOString()});if(r.error)throw r.error;
+    lastSched="";await syncSchedule(true);toast("Reminders are on. You'll get bill reminders at 8 AM.");A.notif()}
+  catch(e){console.error(e);alertBox("Couldn't turn on reminders. Check your internet and try again.")}}
+async function pushOff(){try{const sub=await pushSub();if(sub){await SB.from("push_subs").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe()}toast("Reminders are off on this phone.")}catch{toast("Couldn't turn reminders off. Try again.")}A.notif()}
+async function pushTest(){try{const{data:{session}}=await SB.auth.getSession();const r=await fetch(PUSH_URL()+"/test",{method:"POST",headers:{Authorization:"Bearer "+session.access_token}}).then(r=>r.json());
+    toast(r.sent?"Test sent. It should appear in a few seconds.":r.error||"Couldn't send a test.")}catch{toast("Couldn't send a test. Check your internet.")}}
+function pushHelp(){openSheet("Turn on reminders",[],`On iPhone, reminders only work when MIYA is on your Home Screen.<br><br><b>1.</b> In Safari, tap the <b>Share</b> button.<br><b>2.</b> Tap <b>Add to Home Screen</b>.<br><b>3.</b> Open MIYA from the new icon, then come back here to turn on reminders.`)}
+function alertBox(m){openSheet("Reminders",[],esc(m))}
+let lastSched="",schedTimer=0;
+async function syncSchedule(force){if(S.mode!=="live"||!UID||!pushSupported())return;const sched=reminderSchedule(),js=JSON.stringify(sched);
+  try{const c=await caches.open("miya-reminders");await c.put("schedule",new Response(js,{headers:{"Content-Type":"application/json"}}))}catch{}
+  if(!force&&js===lastSched)return;const sub=await pushSub();if(!sub)return;
+  const r=await SB.from("push_subs").update({schedule:sched,updated_at:new Date().toISOString()}).eq("endpoint",sub.endpoint);if(!r.error)lastSched=js}
+const _render=render;render=function(){_render();clearTimeout(schedTimer);schedTimer=setTimeout(()=>syncSchedule().catch(()=>{}),1500)};
+/* Pull down to refresh: sync anything waiting, then reload your records from the server. */
+window.pullRefresh=async()=>{if(S.mode!=="live"||!S.acct)return;try{await settle();if(backend?.flush)await backend.flush();const tab=S.tab;await openAcct(S.acct,S.book);S.tab=tab;render();toast(isOffline?"You're offline. Showing what's saved on this phone.":"Up to date")}catch{toast("Couldn't refresh. Check your internet.")}};
+/* ---------- family book: one shared book for the household ---------- */
+window.FAMILY_ON=true;window.RECEIPTS_ON=true;let FAM=null;
+async function famLoad(){try{const r=await SB.rpc("fam_info");FAM=r.error?null:r.data}catch{FAM=null}return FAM}
+async function switchFamily(){if(S.mode!=="live"){toast("Create an account to share a family book.");return}if(S.book==="fam")return;
+  try{await settle();await famLoad();let lid=FAM?.ledger;
+    if(!lid){if(!confirm("Create a family book? It's a separate book you can share with up to 7 family members. Your Personal book stays private."))return;
+      lid=UID+":fam";const c=newCore();c.mascot=S.core.mascot;c.wallets=[{id:uid(),name:"Household cash",type:"gastos",open:0,target:0}];c.onboarded=true;await backend.saveCore(lid,clean(c));await famLoad()}
+    const l=await backend.getLedger(lid);await enter(S.acct,fix(l.core||newCore()),l.months||{},"fam",lid);
+    toast(FAM?.owner?"Family book. Invite family in Settings › Family sharing.":`${FAM?.ownerName||"Family"}'s family book`)}
+  catch(e){console.error(e);toast(/subscription|access/i.test(e?.message||"")?"Your subscription has ended. Renew to use the family book.":"Couldn't open the family book. Try again.")}}
+async function famSheet(){await famLoad();const f=FAM||{},own=f.owner,mem=f.members||[],pend=f.pending||[];
+  const items=[];if(!f.ledger)items.push(["Create a family book","book","fam","people"]);
+  if(own)items.push(["Invite someone by email","famInvite","","plus"]);
+  for(const x of mem)items.push([`${x.name}${x.email?` (${x.email})`:""}${own?" · remove":""}`,own?"famRemove":"noop",x.id,"user",own?1:0]);
+  for(const e of pend)items.push([`${e} · invited, cancel`,"famCancel",e,"close",1]);
+  if(f.ledger&&!own)items.push(["Leave this family book","famLeave",f.ledger,"close",1]);
+  openSheet("Family sharing",items,f.ledger?(own?`You own this family book. ${mem.length?`${mem.length} member${mem.length===1?"":"s"}.`:"No members yet."} Members can add and edit records in the <b>Family</b> book only. Your <b>Personal</b> and <b>Business</b> books stay private.`:`You're in <b>${esc(f.ownerName||"a")}</b>'s family book. Your own books stay private.`):"Share one book with your household: groceries, bills, allowance. Everyone signs in with their own MIYA account.")}
+async function famInvites(){await famLoad();const inv=FAM?.invites||[];if(!inv.length)return;const i=inv[0];
+  openSheet(`${i.from} invited you`,[["Join their family book","famJoin",i.ledger,"people"],["Not now","noop","","close"]],`Join <b>${esc(i.from)}</b>'s family book to track household money together. They won't see your Personal or Business books.`)}
+
+/* ---------- receipt photos (everyone) + AI reading (admin and VIP) ---------- */
+let PENDING_PHOTO=null;
+const rcPath=(t)=>`${(S.lid||UID).split(":")[0]}/${t.id}.jpg`;
+function pickImage(){return new Promise(ok=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.setAttribute("capture","environment");i.onchange=()=>ok(i.files?.[0]||null);i.click()})}
+async function shrinkImage(file,max=1600,q=.72){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url});
+  const k=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+  return await new Promise(ok=>cv.toBlob(ok,"image/jpeg",q))}finally{URL.revokeObjectURL(url)}}
+async function uploadReceipt(t,blob){const path=rcPath(t);const r=await SB.storage.from("receipts").upload(path,blob,{upsert:true,contentType:"image/jpeg"});if(r.error)throw r.error;t.photo=path;changed();return path}
+const blobB64=b=>new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(",")[1]);fr.readAsDataURL(b)});
+async function readReceiptAI(blob){const a=PROFILE?accessInfo(PROFILE):{};if(!CFG.MIYA_CHAT||!(a.admin||a.vip))return null;
+  const{data:{session}}=await SB.auth.getSession();const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/ask-miya",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:CFG.SUPABASE_ANON_KEY},
+    body:JSON.stringify({receipt:{data:await blobB64(blob),type:"image/jpeg"},cats:S.core.cats.map(c=>[c.id,c.name])})});
+  if(!r.ok)return null;const j=await r.json();try{return JSON.parse(String(j.text||"").replace(/^```json|```$/g,"").trim())}catch{return null}}
+async function scanReceipt(){const f=await pickImage();if(!f)return;toast("Getting the photo ready…");let blob;try{blob=await shrinkImage(f)}catch{return toast("Couldn't open that photo.")}
+  PENDING_PHOTO=blob;let pre={};const ai=await readReceiptAI(blob).catch(()=>null);
+  if(ai&&(ai.total||ai.store)){pre={amt:ai.total?Math.round(+ai.total*100):undefined,note:[ai.store,ai.items].filter(Boolean).join(" · ").slice(0,80)||undefined,date:/^\d{4}-\d{2}-\d{2}$/.test(ai.date||"")&&ai.date<=today()?ai.date:undefined,cat:S.core.cats.some(c=>c.id===ai.category)?ai.category:undefined};
+    for(const k in pre)if(pre[k]===undefined)delete pre[k];toast(`${S.core.mascot||"Miya"} read the receipt. Check it, then save.`)}
+  else toast("Photo attached. Type the amount, then save.");
+  txForm(null,pre);const d=$("#dlg"),stop=()=>{PENDING_PHOTO=null;d.removeEventListener("close",stop)};d.addEventListener("close",()=>setTimeout(stop,0),{once:true})}
+const _addTx=addTx;addTx=function(t){const x=_addTx(t);if(PENDING_PHOTO&&t.type!=="xfer"&&!t.rec&&!t.ref){const b=PENDING_PHOTO;PENDING_PHOTO=null;uploadReceipt(x,b).then(()=>toast("Receipt photo saved"),()=>toast("Saved, but the photo didn't upload. Try again from the record."))}return x};
+async function viewReceipt(id){const t=S.tx.find(x=>x.id===id);if(!t?.photo)return;const r=await SB.storage.from("receipts").download(t.photo);if(r.error)return toast("Couldn't load the photo. Check your internet.");
+  const url=URL.createObjectURL(r.data),d=$("#dlg");current=null;d.innerHTML=`<h2>Receipt</h2><p class="small muted">${esc(t.note||"")} · ${peso(t.amt)} · ${dShort(t.date)}</p><img src="${url}" alt="Receipt photo for ${esc(t.note||"record")}" style="width:100%;border-radius:16px;margin-top:10px">
+    <div class="actions"><button class="btn dng left" data-a="rcRemove" data-id="${t.id}">Remove photo</button><button class="btn" data-a="rcReplace" data-id="${t.id}">Replace</button><button class="btn pri" data-a="frmClose">Close</button></div>`;if(!d.open)d.showModal()}
+
+/* ---------- invite friends: both get a free month when they subscribe ---------- */
+try{const r=new URLSearchParams(location.search).get("ref");if(r&&/^[A-Za-z0-9]{4,12}$/.test(r))localStorage.setItem("miya:ref",r.toUpperCase())}catch{}
+async function inviteSheet(){const r=await SB.rpc("my_referrals");if(r.error)return toast("Couldn't load your invite link.");const d=r.data||{},link=`${location.origin}${location.pathname}?ref=${d.code}`;
+  openSheet("Invite friends, get free months",[["Share my invite link","refShare",link,"share"],["Copy link","refCopy",link,"copy"]],
+    `Send your link to friends. When a friend <b>subscribes for the first time</b>, you both get <b>1 free month</b>.<br><br>Your code: <b class="num">${esc(d.code||"")}</b><br>Friends joined: <b>${d.joined||0}</b> · Free months earned: <b>${d.rewarded||0}</b>`)}
 /* ---------- payments ---------- */
 async function startCheckout(months){const r=await SB.functions.invoke("create-checkout",{body:{months}});
   if(r.error||!r.data?.url){let m="Could not start the payment. Try again.";try{m=(await r.error.context.json()).error||m}catch{}return m}
@@ -1698,7 +2043,7 @@ async function askMiya(turns,opts={}){const{data:{session}}=await SB.auth.getSes
   try{return JSON.parse(m[0])}catch{throw{code:"invalid_json"}}}
 
 /* ---------- banners and sign-in screens ---------- */
-function banners(){let h="";if(S.mode==="live"&&saveErr)h+=`<div class="banner bad"><p><b>Not saved.</b> ${esc(saveErr)}</p><button class="btn pri sm" data-a="retrySave">Retry</button>${/subscription/.test(saveErr)?`<button class="btn sm" data-a="subscribe">Renew</button>`:""}</div>`;
+function banners(){let h="";if(S.mode==="live"&&isOffline&&!saveErr)h+=`<div class="banner"><p><b>You're offline.</b> Changes are saved on this phone and will sync when you're back online.</p></div>`;if(S.mode==="live"&&saveErr)h+=`<div class="banner bad"><p><b>Not saved.</b> ${esc(saveErr)}</p><button class="btn pri sm" data-a="retrySave">Retry</button>${/subscription/.test(saveErr)?`<button class="btn sm" data-a="subscribe">Renew</button>`:""}</div>`;
   else if(S.mode==="demo")h+=`<div class="banner"><p><b>This is sample data.</b> Create a free account to track your own money.</p><button class="btn pri sm" data-a="switch">Sign up free</button></div>`;
   else if(PROFILE&&!accessInfo(PROFILE).admin&&!accessInfo(PROFILE).vip){const a=accessInfo(PROFILE);
     if(!a.paid&&a.trial&&a.daysLeft<=5)h+=`<div class="banner"><p>Your free trial ends in <b>${dn(a.daysLeft)}</b>.</p><button class="btn pri sm" data-a="subscribe">Subscribe</button></div>`;
@@ -1729,7 +2074,7 @@ document.addEventListener("submit",async e=>{const f=e.target;if(f.id!=="sbf")re
     if((mode==="signin"||mode==="signup"||mode==="reset")&&pass.length<8)return gateMsg("The password needs at least 8 characters.");
     const back=location.origin+location.pathname;
     if(mode==="signin"){const{data,error}=await SB.auth.signInWithPassword({email,password:pass});if(error)return gateMsg(/confirm/i.test(error.message)?"Confirm your email first. Check your inbox for the link.":"Wrong email or password.");return afterLogin(data.user)}
-    if(mode==="signup"){const name=$("#sb-name").value.trim();const{data,error}=await SB.auth.signUp({email,password:pass,options:{data:{name},emailRedirectTo:back}});if(error)return gateMsg(error.message);if(!data.session)return showGate("verify");return afterLogin(data.user)}
+    if(mode==="signup"){const name=$("#sb-name").value.trim();const ref=(()=>{try{return localStorage.getItem("miya:ref")||""}catch{return""}})();const{data,error}=await SB.auth.signUp({email,password:pass,options:{data:{name,...(ref?{ref}:{})},emailRedirectTo:back}});if(error)return gateMsg(error.message);if(!data.session)return showGate("verify");return afterLogin(data.user)}
     if(mode==="forgot"){await SB.auth.resetPasswordForEmail(email,{redirectTo:back});return gateMsg("If that email has an account, a reset link is on its way.",false)}
     if(mode==="reset"){const{data,error}=await SB.auth.updateUser({password:pass});if(error)return gateMsg(error.message);history.replaceState(null,"",location.pathname);toast("Password saved");return afterLogin(data.user)}}
   catch(err){console.error(err);gateMsg("Something went wrong. Check your internet and try again.")}
@@ -1742,6 +2087,22 @@ Object.assign(A,{
   switch:()=>{if(S.mode!=="live")return showGate("signup");A.settings()},
   subscribe:()=>{if(!SB||!UID)return showGate("signup");payForm()},
   backup:async()=>{try{const out={};for(const id of[S.accounts[0].id,S.accounts[0].biz].filter(Boolean))out[id.split(":")[1]]=await backend.getLedger(id);await dl.save({filename:`notebook-backup-${today()}.json`,data:JSON.stringify(out,null,1)})}catch{toast("Could not download your records. Try again.")}},
+  famSheet:()=>famSheet(),famInvite:()=>openForm({title:"Invite to your family book",submit:"Send invite",note:"They'll see the invite the next time they open MIYA with this email. Tell them to sign up if they don't have an account yet.",fields:[{id:"email",label:"Their email",ph:"name@example.com"}],
+      onSave:async v=>{const r=await SB.rpc("fam_invite",{p_email:v.email});if(r.error)return fail(r.error.message);toast("Invite sent. Ask them to open MIYA.");setTimeout(famSheet,300)}}),
+  famRemove:async id=>{if(!confirm("Remove this person from your family book? They won't see it anymore."))return;const r=await SB.from("ledger_members").delete().eq("ledger_id",UID+":fam").eq("user_id",id);toast(r.error?"Couldn't remove. Try again.":"Removed");famSheet()},
+  famCancel:async e=>{const r=await SB.from("ledger_invites").delete().eq("ledger_id",UID+":fam").eq("email",e);toast(r.error?"Couldn't cancel.":"Invite cancelled");famSheet()},
+  famLeave:async lid=>{if(!confirm("Leave this family book? You'll lose access to its records."))return;const r=await SB.from("ledger_members").delete().eq("ledger_id",lid).eq("user_id",UID);if(r.error)return toast("Couldn't leave. Try again.");FAM=null;toast("You left the family book");if(S.book==="fam"){S.book="";await switchBook("personal")}},
+  famJoin:async lid=>{const r=await SB.rpc("fam_accept",{lid});if(r.error)return toast(r.error.message);await famLoad();toast("Joined! Tap Family at the top to open it.");render()},
+  noop:()=>{},inviteSheet:()=>inviteSheet(),
+  refShare:async link=>{try{if(navigator.share){await navigator.share({title:"MIYA money tracker",text:"Track your money with MIYA! Use my link and we both get a free month when you subscribe:",url:link});return}}catch{return}A.refCopy(link)},
+  refCopy:link=>{navigator.clipboard?.writeText(link).then(()=>toast("Link copied"),()=>toast(link))},
+  scanReceipt:()=>scanReceipt(),rcView:id=>viewReceipt(id),
+  rcRemove:async id=>{const t=S.tx.find(x=>x.id===id);if(!t?.photo)return;await SB.storage.from("receipts").remove([t.photo]).catch(()=>{});delete t.photo;changed();closeForm();toast("Photo removed")},
+  rcReplace:async id=>{const t=S.tx.find(x=>x.id===id);const f=await pickImage();if(!f||!t)return;try{await uploadReceipt(t,await shrinkImage(f));toast("Photo replaced");viewReceipt(id)}catch{toast("Couldn't upload the photo.")}},
+  notif:async()=>{const sub=await pushSub().catch(()=>null),on=!!sub&&Notification.permission==="granted";
+    openSheet("Bill reminders",on?[["Send a test reminder","pushTest","","bell"],["Turn off on this phone","pushOff","","close",1]]:[["Turn on reminders","pushOn","","bell"]],
+    on?"<b>On.</b> At 8 AM, MIYA reminds you about bills due in a few days, due today, or overdue. Amounts follow your <b>Hide amounts</b> setting.":"Get a notification at 8 AM when a bill is coming up, due today or overdue, even when MIYA is closed."+(isIOS()&&!isInstalled()?"<br><br>On iPhone, first add MIYA to your Home Screen.":""))},
+  pushOn:()=>pushOn(),pushOff:()=>pushOff(),pushTest:()=>pushTest(),
   subInfo:()=>{const a=accessInfo(PROFILE);openSheet("Subscription",[...(a.vip?[]:[[a.paid?"Add more months":"Subscribe","subscribe","","coin"]]),["Payment history","payHistory","","cal"]],
     a.admin?"You are an admin.":a.vip?"<b>VIP account.</b> You have full access for free. Enjoy!":a.paid?`Premium until <b>${fmtDay(a.end)}</b> (${dn(a.daysLeft)} left).`:a.trial?`Free trial until <b>${fmtDay(a.end)}</b> (${dn(a.daysLeft)} left).`:"Your free trial has ended.")},
   payHistory:async()=>{const r=await SB.from("payments").select("amount,months,status,created_at,paid_at").order("created_at",{ascending:false}).limit(30);const d=$("#dlg");current=null;
@@ -1752,8 +2113,8 @@ Object.assign(A,{
       onSave:async v=>{if(v.hours==="")return "skip";const r=await SB.rpc("set_support_access",{hours:+v.hours});if(r.error)return fail("Could not change support access. Try again.");await refreshProfile();toast(+v.hours?"Support access is on":"Support access is off");return "skip"}})},
   accessLog:async()=>{const r=await SB.from("access_log").select("action,at").order("at",{ascending:false}).limit(40);const d=$("#dlg");current=null;
     d.innerHTML=`<h2>Who viewed my account</h2><p class="small muted" style="margin-top:4px">Support can only view your records while you allow it.</p><div style="margin-top:8px">${(r.data||[]).map(x=>`<div class="row"><div class="grow"><div class="name">${esc(x.action)}</div><div class="small muted">${new Date(x.at).toLocaleString("en-PH")}</div></div></div>`).join("")||`<p class="muted">Nobody has viewed your records.</p>`}</div><div class="actions" style="margin-top:10px"><button class="btn" data-a="frmClose">Close</button></div>`;if(!d.open)d.showModal()},
-  settings:()=>{const live=S.mode==="live";openSheet("Settings",[...(live?[["Name and PIN","editAcct","","user"],["Subscription","subInfo","","coin"],["Support access","support","","shield"],["Who viewed my account","accessLog","","eye"]]:[]),
-      ["Rename "+(S.core?.mascot||"Miya"),"mascotName","","heart"],[S.hide?"Show amounts":"Hide amounts","hide","",S.hide?"eye":"eyeoff"],["Categories and budgets","fin","budgets","pie"],["Recently deleted","goTrash","","trash"],
+  settings:()=>{const live=S.mode==="live";openSheet("Settings",[...(live?[["Name and PIN","editAcct","","user"],["Subscription","subInfo","","coin"],["Bill reminders on this phone","notif","","bell"],["Family sharing","famSheet","","people"],["Invite friends, get free months","inviteSheet","","gift"],["Support access","support","","shield"],["Who viewed my account","accessLog","","eye"]]:[]),
+      ["Appearance","theme","","sun"],["Arrange Home","homeEdit","","list"],["Rename "+(S.core?.mascot||"Miya"),"mascotName","","heart"],[S.hide?"Show amounts":"Hide amounts","hide","",S.hide?"eye":"eyeoff"],["Categories and budgets","fin","budgets","pie"],["Recently deleted","goTrash","","trash"],
       ...(live?[["Save all records as CSV","csvAll","","csv"],["Download a backup","backup","","csv"]]:[]),...(live&&S.acct?.hash?[["Lock now","lockNow","","lock"]]:[]),...(PROFILE?.role==="admin"?[["Admin dashboard","adminPage","","spark"]]:[]),
       ...(live?[["Sign out","signOut","","user"],["Delete my account","delAcct","","trash",1]]:[["Sign up or sign in","switch","","user"]])],
       live?`Signed in as <b>${esc(PROFILE?.email||S.acct.name)}</b>`:"You are viewing sample data.")},

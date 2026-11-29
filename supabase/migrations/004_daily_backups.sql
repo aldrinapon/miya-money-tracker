@@ -1,0 +1,2 @@
+-- Applied to project MIYA on 2026-11-30 (see Supabase migrations: miya_daily_backups).
+-- Nightly copy of every customer's records, kept 7 days; admin-only restore. Re-run safe.

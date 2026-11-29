@@ -88,7 +88,7 @@ function manage(id){const u=USERS.find(x=>x.id===id),d=$("#dlg"),[s]=status(u),b
   <button class="btn" data-a="setsub" data-id="${id}|${u.paid_until||""}|${new Date(Math.max(Date.now(),Date.parse(u.trial_ends))+7*864e5).toISOString()}">Extend trial by 7 days</button><button class="btn dng" data-a="setsub" data-id="${id}||${new Date().toISOString()}">End access now</button></div>
   ${u.role==="admin"?"":`<div class="grid2" style="margin-top:8px"><button class="btn" data-a="vip" data-id="${id}|${u.vip?"0":"1"}" style="grid-column:1/-1">${u.vip?"Remove VIP (charge normally again)":"⭐ Make VIP (free, never charged)"}</button></div>`}
   <label class="small" style="display:grid;gap:4px;margin-top:12px">Or set "paid until" to a date<input type="date" id="pu" value="${u.paid_until?u.paid_until.slice(0,10):""}"></label>
-  <p class="small muted">Changes are logged and the customer can see them.</p><div class="actions">${u.role==="admin"?"":`<button class="btn dng" data-a="delask" data-id="${id}" style="margin-right:auto">Delete account</button>`}<button class="btn" data-a="close">Close</button><button class="btn pri" data-a="setdate" data-id="${id}">Save date</button></div>`;d.showModal()}
+  <button class="btn" data-a="restask" data-id="${id}" style="width:100%;margin-top:8px">Restore records from a backup…</button><p class="small muted">Changes are logged and the customer can see them.</p><div class="actions">${u.role==="admin"?"":`<button class="btn dng" data-a="delask" data-id="${id}" style="margin-right:auto">Delete account</button>`}<button class="btn" data-a="close">Close</button><button class="btn pri" data-a="setdate" data-id="${id}">Save date</button></div>`;d.showModal()}
 function delAsk(id){const u=USERS.find(x=>x.id===id),d=$("#dlg");
   d.innerHTML=`<h2>Delete this account?</h2><p class="small">This permanently deletes <b>${esc(u.email)}</b>: their sign-in, all their money records, payment history and log. It can't be undone. Ask them to download a backup first if they might need it.</p>
   <label class="small" style="display:grid;gap:4px;margin-top:12px">Type their email to confirm<input id="delem" type="email" autocomplete="off" placeholder="${esc(u.email)}"></label>
@@ -96,6 +96,14 @@ function delAsk(id){const u=USERS.find(x=>x.id===id),d=$("#dlg");
 async function delDo(id,b){const em=$("#delem").value.trim();if(!em)return alertMsg("Type the customer's email first.");b.disabled=true;b.textContent="Deleting…";
   const r=await SB.rpc("admin_delete_user",{target:id,confirm_email:em});if(r.error){b.disabled=false;b.textContent="Delete forever";return alertMsg(r.error.message)}
   $("#dlg").close();load()}
+async function restAsk(id){const u=USERS.find(x=>x.id===id),d=$("#dlg"),r=await SB.rpc("admin_backup_days",{target:id});
+  if(r.error)return alertMsg("Could not load backups. "+r.error.message);const days=(r.data||[]).map(x=>typeof x==="string"?x:Object.values(x)[0]);
+  d.innerHTML=`<h2>Restore ${esc(u.name||u.email)}'s records</h2><p class="small">MIYA saves a copy of every customer's records each night (2:15 AM) and keeps 7 days. Restoring <b>replaces all of their current records</b> with the copy from the day you pick. They will see this in their log.</p>
+  ${days.length?`<label class="small" style="display:grid;gap:4px;margin-top:12px">Backup day<select id="restday">${days.map(x=>`<option value="${x}">${new Date(x+"T00:00:00").toLocaleDateString("en-PH",{weekday:"short",month:"short",day:"numeric",year:"numeric"})}</option>`).join("")}</select></label>`:`<p class="small muted" style="margin-top:12px">No backups yet for this customer. The first one is made tonight.</p>`}
+  <div class="actions"><button class="btn" data-a="manage" data-id="${id}">Back</button>${days.length?`<button class="btn dng" data-a="restdo" data-id="${id}">Restore</button>`:""}</div>`;if(!d.open)d.showModal()}
+async function restDo(id,b){const day=$("#restday").value,u=USERS.find(x=>x.id===id);if(!confirm(`Replace ALL of ${u.email}'s current records with the ${day} backup? This can't be undone.`))return;
+  b.disabled=true;b.textContent="Restoring…";const r=await SB.rpc("admin_restore_backup",{target:id,backup_day:day});
+  if(r.error){b.disabled=false;b.textContent="Restore";return alertMsg(r.error.message)}$("#dlg").close();alertMsg(`Restored ${u.email}'s records from ${day}. Ask them to close and reopen the app.`);load()}
 async function setVip(id,on){const r=await SB.rpc("admin_set_vip",{target:id,make_vip:on});if(r.error)return alertMsg("Could not save. "+r.error.message);$("#dlg").close();load()}
 async function setSub(id,paid,trial){const r=await SB.rpc("admin_set_subscription",{target:id,new_paid_until:paid||null,new_trial_ends:trial||null});if(r.error)return alertMsg("Could not save. "+r.error.message);$("#dlg").close();load()}
 function alertMsg(m){const d=$("#dlg");const p=document.createElement("p");p.className="err";p.textContent=m;d.append(p)}
@@ -114,7 +122,7 @@ async function view(id,book="personal"){const u=USERS.find(x=>x.id===id),d=$("#d
   <div class="actions"><button class="btn" data-a="close">Close</button></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id;
   if(a==="k"){F.k=id;paint()}if(a==="refresh")load();if(a==="out")SB.auth.signOut().then(()=>login());if(a==="manage")manage(id);if(a==="view")view(id,b.dataset.book||"personal");if(a==="close")$("#dlg").close();
-  if(a==="vip"){const[u,v]=id.split("|");setVip(u,v==="1")}if(a==="delask")delAsk(id);if(a==="deldo")delDo(id,b);if(a==="setsub"){const[u,p,t]=id.split("|");setSub(u,p,t)}if(a==="setdate"){const v=$("#pu").value;setSub(id,v?new Date(v+"T23:59:59+08:00").toISOString():null,null)}});
+  if(a==="restask")restAsk(id);if(a==="restdo")restDo(id,b);if(a==="vip"){const[u,v]=id.split("|");setVip(u,v==="1")}if(a==="delask")delAsk(id);if(a==="deldo")delDo(id,b);if(a==="setsub"){const[u,p,t]=id.split("|");setSub(u,p,t)}if(a==="setdate"){const v=$("#pu").value;setSub(id,v?new Date(v+"T23:59:59+08:00").toISOString():null,null)}});
 start();
 </script>
 </body>

@@ -1,13 +1,22 @@
 {
-  "name": "Notebook Money Tracker",
-  "short_name": "Notebook",
+  "name": "MIYA \u00b7 Money In Your Account",
+  "short_name": "MIYA",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F7EFE3",
   "theme_color": "#F1A24B",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
