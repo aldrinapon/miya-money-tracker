@@ -398,6 +398,53 @@ select,input{background:var(--surface2);border:1px solid var(--line);border-radi
 .cbig.picked{box-shadow:inset 0 0 0 2px var(--good)}
 .cspent{display:block;font-size:.64rem;font-weight:800;color:var(--muted);margin-top:2px}
 @media (max-width:420px){.cbig{min-height:52px}.cspent{font-size:.56rem}.info{gap:10px}.icard{padding:12px}}
+
+/* ---------- polish pass (Nov 30): calmer labels, phone fit, bottom sheets, faster forms ---------- */
+.label{font-size:.78rem!important;font-weight:700;letter-spacing:0!important;text-transform:none!important;color:var(--muted)}
+.hdate{margin:0;font-size:.92rem;font-weight:700;color:var(--muted)}
+.nettop{flex-wrap:nowrap}.nettop .csel{min-width:0}.nettop .cbtn{width:36px;height:36px;flex:none}
+.ovtile>div{min-width:0}.ovtile .amt{white-space:nowrap;font-size:clamp(.9rem,4vw,1.05rem)}
+.ringrow>div{min-width:0}
+.tile .v{white-space:nowrap;overflow-wrap:normal;font-size:clamp(.8rem,3.5vw,1.2rem)}
+.acard .aname{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
+.wpick{margin:8px 2px 10px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ib{width:40px;height:40px;border-radius:12px}.ib svg{width:18px;height:18px}
+/* Add sheet */
+.qadd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.qadd button{display:grid;justify-items:center;gap:8px;padding:16px 6px 14px;border-radius:20px;border:1px solid var(--line);background:var(--surface2);font-weight:900;color:var(--ink)}
+.qadd .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff}.qadd .ico svg{width:22px;height:22px}
+.qadd .q-exp .ico{background:#E2574C}.qadd .q-inc .ico{background:#3AA65A}.qadd .q-xfer .ico{background:#4A86E8}
+.moregrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:12px}
+.moregrid button{display:flex;align-items:center;gap:10px;border:0;background:none;border-radius:14px;padding:10px 8px;font-weight:800;text-align:left;color:var(--ink);min-width:0}
+.moregrid button:hover{background:var(--surface2)}.moregrid .ico{width:32px;height:32px;flex:none}
+.sheetsub{margin:16px 2px 0;font-size:.85rem;font-weight:800;color:var(--muted)}
+/* form controls: segmented choice, big amount, category chips */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:16px;background:var(--surface2)}
+.seg button{border:0;border-radius:12px;padding:10px 6px;background:none;font-weight:800;color:var(--muted)}
+.seg button[aria-checked="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px -4px var(--shadow)}
+.fld input.big{font-size:2rem;font-weight:900;padding:12px 14px;letter-spacing:-.01em}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px 8px 8px;font-weight:800;color:var(--ink)}
+.chips button .ico{width:26px;height:26px;border-radius:9px}.chips button .ico svg{width:15px;height:15px}
+.chips button[aria-checked="true"]{border-color:var(--accent);background:var(--soft);color:var(--soft-ink);box-shadow:inset 0 0 0 1px var(--accent)}
+/* phones: forms and menus open as bottom sheets with buttons always reachable */
+@media (max-width:560px){
+  #dlg,#calc{margin:auto auto 0;width:100%;max-width:100%;border-radius:28px 28px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:92dvh}
+  #dlg .actions{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));background:var(--surface);margin:12px -20px -16px;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:2}
+  #dlg h2::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:var(--line);margin:-8px auto 14px}
+  .ringrow{gap:10px}.ringrow .ring,.ringrow>svg{width:46px;height:46px}
+  .ovtile{padding:10px;gap:8px}
+}
+.nettop{gap:6px}.nettop .sub{white-space:nowrap}.nettop .csel{flex:none;max-width:none}
+.ovtile .muted.small{line-height:1.2}.ovtile .amt+div,.ovtile .small.pos,.ovtile .small.bad{white-space:nowrap}
+@media (max-width:560px){
+  .nettop .cbtn{width:32px;height:32px}.nettop .cbtn svg{width:16px;height:16px}
+  .ovtile .cic{width:32px;height:32px}.ovtile .cic svg{width:16px;height:16px}
+  .two .ringrow{flex-direction:column;align-items:flex-start;gap:8px}
+}
+@media (max-width:560px) and (prefers-reduced-motion:no-preference){#dlg[open],#calc[open]{animation:sheetUp .28s cubic-bezier(.2,.8,.2,1)}@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}}}
+.billrow{flex-wrap:nowrap;align-items:center}.billrow .grow{min-width:0}.billrow .amt{white-space:nowrap}
+@media (max-width:560px){.billrow .ib{width:34px;height:34px}.billrow [data-a="editBill"].ib{display:none}.acard .aname{font-size:1rem}}
 </style>
 
 </head>
@@ -789,7 +836,7 @@ function banners(){let h="";if(S.mode==="live"&&saveErr)h+=`<div class="banner b
   else if(S.local)h+=`<div class="banner"><p class="small">Your records are saved in this browser only. Clearing site data erases them, and other devices cannot see them.</p></div>`;return h}
 function header({title,sub="",left="",right="",greet=false,quote=""}){
   return `<header class="hdr"><div class="hrow">${left}<span class="sp"></span><span class="saved" data-saved></span>${right}</div>
-  <div class="htitle">${greet?`<p class="label" style="color:var(--muted)">${esc(dLong(today()))}</p><h1>${title}, ${sub}!</h1>${quote?`<p class="quote">${esc(quote)}</p>`:""}${bookToggle()}`:`<h1>${title}</h1>${sub?`<p>${sub}</p>`:""}`}</div>
+  <div class="htitle">${greet?`<p class="hdate">${esc(dLong(today()))}</p><h1>${title}, ${sub}!</h1>${quote?`<p class="quote">${esc(quote)}</p>`:""}${bookToggle()}`:`<h1>${title}</h1>${sub?`<p>${sub}</p>`:""}`}</div>
   <div class="peek" title="${esc(moodText())}">${dog({paws:1,mood:miyaMood()})}</div></header>`}
 const backBtn=`<button class="gb" data-a="sub" data-id="" aria-label="Back">${ic("back")}</button>`;
 
@@ -901,7 +948,7 @@ function fBills(){const ym=S.ym,items=itemsFor(ym),pays=payEvents(ym),first=new 
   ${monthNav()}<section class="panel"><div class="cal">${cells}</div></section>
   <div class="wide2"><section class="panel"><header><h2>To pay</h2></header>${pending.map(i=>itemRow(i)).join("")||`<p class="muted" style="padding:8px 0">Everything is paid this month.</p>`}</section>
   <section class="panel"><header><h2>Paid</h2></header>${done.map(i=>itemRow(i)).join("")||`<p class="muted" style="padding:8px 0">Nothing paid yet this month.</p>`}</section></div>
-  <section class="panel"><header><h2>All your bills</h2><button class="btn sm" data-a="addBill">+ Bill</button></header>${S.core.bills.map(b=>`<div class="row wrap"><span class="ico">${ic(CATI[b.cat]||"tag")}</span><div class="grow"><button class="linkish" data-a="editBill" data-id="${b.id}">${esc(b.name)}</button><div class="small muted">${b.repeat==="once"?`One time, ${dShort(b.date)}`:`Monthly on the ${b.day}`} · reminder ${dn(b.remind??3)} before</div></div><span class="amt num">${peso(b.amt)}</span>${editBtn("editBill",b.id,b.name)}${delBtn("bill",b.id,b.name)}</div>`).join("")||emptyBox("Add your rent, Meralco, water, internet and others.")}</section>`}
+  <section class="panel"><header><h2>All your bills</h2><button class="btn sm" data-a="addBill">+ Bill</button></header>${S.core.bills.map(b=>`<div class="row billrow"><span class="ico">${ic(CATI[b.cat]||"tag")}</span><div class="grow"><button class="linkish" data-a="editBill" data-id="${b.id}">${esc(b.name)}</button><div class="small muted">${b.repeat==="once"?`One time, ${dShort(b.date)}`:`Monthly on the ${b.day}`} · reminder ${dn(b.remind??3)} before</div></div><span class="amt num">${peso(b.amt)}</span>${editBtn("editBill",b.id,b.name)}${delBtn("bill",b.id,b.name)}</div>`).join("")||emptyBox("Add your rent, Meralco, water, internet and others.")}</section>`}
 function fDebts(){const d=S.core.debts,tot=totalDebt(),mon=d.reduce((a,x)=>a+(debtBal(x)>0?x.monthly||0:0),0);
   return `<div class="tiles"><div class="tile"><div class="label">Total debt</div><span class="v num neg">${peso(tot)}</span></div><div class="tile"><div class="label">Monthly</div><span class="v num">${peso(mon)}</span></div><div class="tile"><div class="label">Paid this month</div><span class="v num">${peso(monthTx(ymOf(today())).filter(t=>t.debt).reduce((a,t)=>a+t.amt,0))}</span></div></div>
   <section class="panel"><header><h2>Your debts</h2><button class="btn sm" data-a="addDebt">+ Debt</button></header>${d.length?d.map(x=>{const b=Math.max(0,debtBal(x)),done=x.amt-b,mo=x.monthly&&b?Math.ceil(b/x.monthly):0;return `<div class="row" style="display:block"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="ico">${ic("card")}</span><div class="grow" style="flex:1 1 160px"><button class="linkish" data-a="editDebt" data-id="${x.id}">${esc(x.name)}</button><div class="small muted">${esc(x.where||"—")}${x.day?` · due every ${x.day}`:""}${mo?` · about ${mo} month${mo===1?"":"s"} left`:""}</div></div>
@@ -961,7 +1008,7 @@ function vHome(){const t=today(),h=new Date().getHours(),greet=h<12?"Good mornin
     left:`<span class="chip" title="Days in a row you recorded something">${PAW}<span class="num">${st}</span></span>`,
     right:`<div class="gpill">${gb("switch","user","Switch account")}${gb("settings","gear","Settings")}</div>`})+
   `<div class="stack">${banners()}${homeBlocks({challenge:()=>chBlock(),net:()=>`<section class="card c-orange" aria-label="Net total">
-    <div class="cardtop"><span class="sub">Net total</span><select class="csel" id="home-per" data-c="homePer" aria-label="Period"><option value="week" ${S.homePer==="week"?"selected":""}>${S.homePer==="week"?esc(R.label):"this week"}</option><option value="month" ${S.homePer==="month"?"selected":""}>${S.homePer==="month"?esc(R.label):"this month"}</option><option value="year" ${S.homePer==="year"?"selected":""}>${S.homePer==="year"?esc(R.label):"this year"}</option></select>
+    <div class="cardtop nettop"><span class="sub">Net total</span><select class="csel" id="home-per" data-c="homePer" aria-label="Period"><option value="week" ${S.homePer==="week"?"selected":""}>${S.homePer==="week"?esc(R.label):"this week"}</option><option value="month" ${S.homePer==="month"?"selected":""}>${S.homePer==="month"?esc(R.label):"this month"}</option><option value="year" ${S.homePer==="year"?"selected":""}>${S.homePer==="year"?esc(R.label):"this year"}</option></select>
       <button class="cbtn" data-a="homeOff" data-id="-1" aria-label="Earlier">${ic("l")}</button><button class="cbtn" data-a="homeOff" data-id="1" aria-label="Later" ${S.homeOff>=0?"disabled":""}>${ic("r")}</button><span class="sp"></span>
       <button class="cbtn" data-a="hide" aria-label="${S.hide?"Show":"Hide"} amounts">${ic(S.hide?"eyeoff":"eye")}</button></div>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,38%);gap:12px;align-items:center;margin-top:10px"><div class="big num">${peso(net)}</div><div>${spark(cumNet(R.from,R.to),150,64)}</div></div>
@@ -1013,7 +1060,7 @@ function walletStack(){const W=S.core.wallets,n=W.length;if(!n)return"";const se
   const w=W[sel];
   return `<section class="panel"><header><h2>Wallets <span class="muted" style="font-size:1rem">${sel+1} of ${n}</span></h2><button class="link" data-a="go" data-id="wallets">All (${n}) ${ic("r")}</button></header>
   <div class="bstack" id="bstack">${cards.join("")}</div>
-  <p class="small" style="margin:8px 2px 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="tag good">${pad(sel+1)}</span> Selected · <b>${esc(w.name)}</b> · <span class="num">${peso(walletBal(w))}</span><span class="sp"></span><span class="muted small">Swipe or tap a card</span></p>
+  <p class="small wpick"><b>${esc(w.name)}</b><span class="num">${peso(walletBal(w))}</span><span class="sp"></span><span class="muted small">Swipe to switch</span></p>
   <div class="three"><button class="btn" data-a="stmtOf" data-id="${w.id}">${ic("outA")} Open</button><button class="btn" data-a="expFrom" data-id="${w.id}">${ic("plus")} Expense</button><button class="btn" data-a="xferFrom" data-id="${w.id}">${ic("swap")} Transfer</button></div></section>`}
 function overview(){const t=today(),ym=ymOf(t),p=S.ovPer,R=p==="last"?{from:`${addM(ym,-1)}-01`,to:`${addM(ym,-1)}-${pad(dim(addM(ym,-1)))}`}:p==="year"?{from:`${t.slice(0,4)}-01-01`,to:t}:{from:`${ym}-01`,to:t};
   const L=rangeTx(R.from,R.to),ipon=new Set(S.core.wallets.filter(w=>w.type==="ipon").map(w=>w.id));
@@ -1128,9 +1175,11 @@ let toastT=0;function toast(m){const e=$("#toast");e.textContent=m;e.hidden=fals
 let current=null;
 function openForm({title,fields,submit,onSave,onDelete,note}){const d=$("#dlg");current={fields,onSave,onDelete,armed:false};
   d.innerHTML=`<h2>${esc(title)}</h2>${note?`<p class="small muted" style="margin-top:6px">${esc(note)}</p>`:""}<form class="form" id="frm" novalidate>${fields.map(f=>{const id="fld-"+f.id,v=f.value??"";
-    const ctl=f.type==="select"?`<select id="${id}" name="${f.id}">${f.options.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?"selected":""}>${esc(b)}</option>`).join("")}</select>`
-    :`<input id="${id}" name="${f.id}" type="${f.type==="date"?"date":f.type==="pin"?"password":"text"}" ${f.type==="money"?'inputmode="decimal"':f.type==="pin"||f.type==="int"?'inputmode="numeric"':""} value="${esc(v)}" autocomplete="off" maxlength="${f.type==="pin"?6:f.type==="money"||f.type==="int"?16:f.max||80}" placeholder="${esc(f.ph||"")}">`;
-    return `<div class="fld" data-f="${f.id}"><label for="${id}">${esc(f.label)}</label>${f.type==="money"?`<div class="mrow">${ctl}<button type="button" class="ib" data-a="calc" data-id="${id}" aria-label="Open calculator for ${esc(f.label)}" title="Calculator">${ic("calc")}</button></div>`:ctl}${f.hint?`<span class="hint2">${esc(f.hint)}</span>`:""}</div>`}).join("")}
+    const ctl=f.type==="seg"?`<div class="seg" role="radiogroup" aria-label="${esc(f.label)}">${f.options.map(([a,b])=>`<button type="button" role="radio" data-seg="${id}" data-v="${esc(a)}" aria-checked="${String(a)===String(v)}">${esc(b)}</button>`).join("")}</div><input type="hidden" id="${id}" name="${f.id}" value="${esc(v)}">`
+    :f.type==="chips"?`<div class="chips" role="radiogroup" aria-label="${esc(f.label)}">${f.options.map(([a,b,icn])=>`<button type="button" role="radio" data-seg="${id}" data-v="${esc(a)}" aria-checked="${String(a)===String(v)}">${icn?`<span class="ico">${ic(icn)}</span>`:""}${esc(b)}</button>`).join("")}</div><input type="hidden" id="${id}" name="${f.id}" value="${esc(v)}">`
+    :f.type==="select"?`<select id="${id}" name="${f.id}">${f.options.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?"selected":""}>${esc(b)}</option>`).join("")}</select>`
+    :`<input id="${id}" name="${f.id}" type="${f.type==="date"?"date":f.type==="pin"?"password":"text"}" ${f.type==="money"?'inputmode="decimal"':f.type==="pin"||f.type==="int"?'inputmode="numeric"':""} value="${esc(v)}" ${f.big?'class="big" autofocus':""} autocomplete="off" maxlength="${f.type==="pin"?6:f.type==="money"||f.type==="int"?16:f.max||80}" placeholder="${esc(f.ph||"")}">`;
+    return `<div class="fld" data-f="${f.id}"><label ${f.type==="seg"||f.type==="chips"?"":`for="${id}"`}>${esc(f.label)}</label>${f.type==="money"?`<div class="mrow">${ctl}<button type="button" class="ib" data-a="calc" data-id="${id}" aria-label="Open calculator for ${esc(f.label)}" title="Calculator">${ic("calc")}</button></div>`:ctl}${f.hint?`<span class="hint2">${esc(f.hint)}</span>`:""}</div>`}).join("")}
     <p class="err" id="frm-err" hidden></p><div class="actions">${onDelete?`<button type="button" class="btn dng left" data-a="frmDel">Delete</button>`:""}<button type="button" class="btn" data-a="frmClose">Close</button><button class="btn pri">${esc(submit||"Save")}</button></div></form>`;
   syncForm();if(!d.open)d.showModal()}
 function openSheet(title,items,note=""){const d=$("#dlg");current=null;
@@ -1148,10 +1197,10 @@ const needAmt=(s,label="amount")=>{const c=toC(s);if(!(c>0)){fail(`Enter the ${l
 
 function txForm(t,preset={}){const x=t||{type:"exp",date:today(),wallet:S.core.wallets[0]?.id,cat:"pagkain",...preset};
   openForm({title:t?"Edit record":({exp:"New expense",inc:"New income",xfer:"New transfer"}[x.type]||"Add record"),fields:[
-    {id:"type",label:"Type",type:"select",value:x.type,options:[["exp","Expense"],["inc","Income"],["xfer","Transfer or savings deposit"]]},
-    {id:"amt",label:"Amount (₱)",type:"money",value:fromC(x.amt),ph:"0.00"},
+    {id:"type",label:"Type",type:"seg",value:x.type,options:[["exp","Expense"],["inc","Income"],["xfer","Transfer"]]},
+    {id:"amt",label:"Amount (₱)",type:"money",big:true,value:fromC(x.amt),ph:"0.00"},
     {id:"note",label:"Where or what for",value:x.note,ph:"e.g. Jollibee, Meralco"},
-    {id:"cat",label:"Category",type:"select",value:x.cat,options:catOpts(),show:v=>v.type==="exp"&&!x.rec},
+    {id:"cat",label:"Category",type:"chips",value:x.cat,options:S.core.cats.map(c=>[c.id,c.name,CATI[c.id]||"tag"]),show:v=>v.type==="exp"&&!x.rec},
     {id:"wallet",label:"Wallet",type:"select",value:x.wallet,options:walletOpts()},
     {id:"to",label:"Transfer to",type:"select",value:x.to||S.core.wallets.find(w=>w.type==="ipon")?.id||S.core.wallets[0]?.id,options:walletOpts(),show:v=>v.type==="xfer"},
     {id:"date",label:"Date",type:"date",value:x.date}],
@@ -1420,7 +1469,7 @@ const A={
  moveW:x=>{const[id,d]=x.split(":"),L=S.core.wallets,i=L.findIndex(w=>w.id===id),j=i+ +d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];changed()},
  moveH:x=>{const[id,d]=x.split(":"),L=S.core.holdings,i=L.findIndex(w=>w.id===id),j=i+ +d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];changed()},
  xferFrom:id=>txForm(null,{type:"xfer",wallet:id,to:S.core.wallets.find(w=>w.id!==id)?.id}),expFrom:id=>txForm(null,{type:"exp",wallet:id}),incTo:id=>txForm(null,{type:"inc",wallet:id}),
- addMenu:()=>openSheet("Add",[["Expense","newExp","","outA"],["Income","newInc","","inA"],["Transfer or savings deposit","newXfer","","swap"],["Bill","addBill","","cal"],["Debt","addDebt","","card"],["Savings goal","addGoal","","target"],["Wallet","addWallet","","wallet"],["Investment","addHolding","","invest"],...(window.RECEIPTS_ON?[["Scan a receipt","scanReceipt","","camera"]]:[]),["Split a bill","splitBill","","people"],["Import a statement","importStmt","","csv"],["Update a balance","balCheck","","coin"]]),
+ addMenu:()=>addSheet(),
  addMenuAcct:()=>openSheet("Add account",[["Wallet","addWallet","","wallet"],["Investment","addHolding","","invest"]]),
  newExp:()=>txForm(null,{type:"exp"}),newInc:()=>txForm(null,{type:"inc"}),newXfer:()=>txForm(null,{type:"xfer",to:S.core.wallets[1]?.id}),
  finAdd:()=>({bills:A.addBill,debts:A.addDebt,budgets:A.addCat,goals:A.addGoal,salary:A.addIncome}[S.fin])(),
@@ -1828,6 +1877,15 @@ Object.assign(A,{chNew:()=>chForm(),chCheck:id=>chCheck(id),
   splitBill:()=>splitForm(),reportCard:ym=>reportCard(ym||addM(ymOf(today()),-1)),
   rcShare:async()=>{try{await navigator.share({files:[new File([RC.blob],RC.file,{type:"image/png"})],title:"My MIYA report card"})}catch{}},
   rcSave:async()=>{try{if(dl){await dl.save({filename:RC.file,data:RC.blob,mimeType:"image/png"});toast("Saved");return}}catch{}const a=document.createElement("a");a.href=RC.url;a.download=RC.file;document.body.append(a);a.click();a.remove();toast("Saved")}});
+/* ---------- Add sheet: the three everyday actions big, everything else in a compact grid ---------- */
+function addSheet(){const d=$("#dlg");current=null;
+  const more=[...(window.RECEIPTS_ON?[["Scan a receipt","scanReceipt","camera"]]:[]),["Split a bill","splitBill","people"],["Bill","addBill","cal"],["Debt","addDebt","card"],["Savings goal","addGoal","target"],["Recurring","addRecur","repeat"],["Wallet","addWallet","wallet"],["Investment","addHolding","invest"],["Import a statement","importStmt","csv"],["Update a balance","balCheck","coin"]];
+  d.innerHTML=`<h2>Add</h2><div class="qadd"><button class="q-exp" data-a="newExp" data-close><span class="ico">${ic("outA")}</span>Expense</button><button class="q-inc" data-a="newInc" data-close><span class="ico">${ic("inA")}</span>Income</button><button class="q-xfer" data-a="newXfer" data-close><span class="ico">${ic("swap")}</span>Transfer</button></div>
+  <p class="sheetsub">More</p><div class="moregrid">${more.map(([l,a,i])=>`<button data-a="${a}" data-close><span class="ico">${ic(i)}</span>${esc(l)}</button>`).join("")}</div>
+  <div class="actions" style="margin-top:12px"><button class="btn" data-a="frmClose">Close</button></div>`;if(!d.open)d.showModal()}
+/* segmented choices and category chips inside forms */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-seg]");if(!b)return;const inp=document.getElementById(b.dataset.seg);if(!inp)return;
+  inp.value=b.dataset.v;b.parentElement.querySelectorAll("[data-seg]").forEach(x=>x.setAttribute("aria-checked",String(x===b)));if(current&&$("#frm"))syncForm()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;if(b.dataset.a==="recapList")e.stopPropagation();if(b.hasAttribute("data-close")&&$("#dlg").open)$("#dlg").close();A[b.dataset.a]?.(b.dataset.id,b)},true);
 document.addEventListener("change",e=>{const c=e.target.dataset.c;
   if(c==="filter"||c==="typeF"||c==="ovPer"||c==="stW"){S[c]=e.target.value;render()}else if(c==="homePer"){S.homePer=e.target.value;S.homeOff=0;render()}else if(current&&e.target.closest("#frm"))syncForm()});

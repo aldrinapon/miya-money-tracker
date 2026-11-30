@@ -2,7 +2,7 @@
    - App files (this site): network first, so updates show right away; saved copy when offline.
    - Libraries and fonts from CDNs: saved copy first, refreshed in the background.
    - Supabase (your data and sign-in): never cached here; the app keeps its own offline copy. */
-const VERSION = "miya-2026-11-30b";
+const VERSION = "miya-2026-11-30c";
 const SHELL = ["./", "./index.html", "./config.js", "./manifest.webmanifest", "./icon-192.png", "./icon-180.png"];
 
 self.addEventListener("install", (e) => {
