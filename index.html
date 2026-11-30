@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co; img-src 'self' data: blob:; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com https://geocoding-api.open-meteo.com; img-src 'self' data: blob:; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#F1A24B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MIYA">
@@ -445,6 +445,55 @@ select,input{background:var(--surface2);border:1px solid var(--line);border-radi
 @media (max-width:560px) and (prefers-reduced-motion:no-preference){#dlg[open],#calc[open]{animation:sheetUp .28s cubic-bezier(.2,.8,.2,1)}@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}}}
 .billrow{flex-wrap:nowrap;align-items:center}.billrow .grow{min-width:0}.billrow .amt{white-space:nowrap}
 @media (max-width:560px){.billrow .ib{width:34px;height:34px}.billrow [data-a="editBill"].ib{display:none}.acard .aname{font-size:1rem}}
+/* live weather sky */
+.scene .sky{transition:background .8s}
+.scene .xcl,.scene .bolt,.scene .xmas,.scene .moonsh,.scene .rainfx,.scene .fogfx{display:none}
+.scene .rainfx,.scene .fogfx{position:absolute;inset:0;overflow:hidden}
+.scene .rainfx i{position:absolute;width:1.6px;height:15px;border-radius:2px;background:rgb(84 110 138 / .5);transform:rotate(14deg)}
+.dk .scene .rainfx i{background:rgb(190 210 235 / .45)}
+.scene .fogfx{background:linear-gradient(rgb(255 255 255 / 0) 15%,rgb(255 255 255 / .6) 55%,rgb(255 255 255 / .25));}
+.dk .scene .fogfx{background:linear-gradient(rgb(140 140 160 / 0) 15%,rgb(140 140 160 / .35) 55%,rgb(140 140 160 / .1))}
+[data-tod="night"] .scene .moonsh{display:block}
+[data-ssn="xmas"] .scene .xmas{display:block}
+[data-ssn="summer"] .scene .sunx{transform:scale(1.15);transform-origin:282px 78px}
+[data-wx="cloudy"] .scene .xcl,[data-wx="rain"] .scene .xcl,[data-wx="storm"] .scene .xcl{display:block}
+[data-wx="cloudy"] .scene .sunx{opacity:.4}
+[data-wx="rain"] .scene .sunx,[data-wx="storm"] .scene .sunx,[data-wx="fog"] .scene .sunx{opacity:0}
+[data-wx="rain"] .scene .birds,[data-wx="storm"] .scene .birds{display:none}
+[data-wx="rain"] .scene .rainfx,[data-wx="storm"] .scene .rainfx,[data-wx="fog"] .scene .fogfx,[data-wx="storm"] .scene .bolt{display:block}
+html:not(.dk)[data-tod="dawn"]{--sky1:#F3BC93;--sky2:#FBE7D2;--sun:#F8A961}
+html:not(.dk)[data-tod="dusk"]{--sky1:#EA9A73;--sky2:#F9DCBD;--sun:#F28B4C;--cloud:#FFEDE2}
+html:not(.dk)[data-tod="night"]{--sky1:#26315F;--sky2:#C9C3E0;--sun:#F4ECCF;--cloud:#8F8CAB;--star:1;--hill1:#A9C795;--hill2:#8DB27B;--leaf:#6FA35A}
+html:not(.dk)[data-tod="night"] .scene .sky{background:linear-gradient(var(--sky1),#4B4F84 20%,#9C98C4 34%,var(--sky2) 46%,var(--bg))}
+html:not(.dk)[data-wx="cloudy"]{--sky1:#BCC8D2;--sky2:#ECEFEC;--cloud:#FAFBFC}
+html:not(.dk)[data-wx="fog"]{--sky1:#CBD3D8;--sky2:#EEF0EC}
+html:not(.dk)[data-wx="rain"]{--sky1:#93A3B1;--sky2:#DDE3E3;--cloud:#EDF0F2}
+html:not(.dk)[data-wx="storm"]{--sky1:#6A7888;--sky2:#CAD1D5;--cloud:#D3D9DE}
+html:not(.dk)[data-tod="night"]:is([data-wx="cloudy"],[data-wx="rain"],[data-wx="storm"],[data-wx="fog"]){--sky1:#3A4459;--star:0;--cloud:#7E8597}
+html:not(.dk)[data-tod="night"] .hdate{color:#F3F0FB;text-shadow:0 1px 3px rgb(30 30 70 / .45)}
+[data-tod="night"] .scene .birds{display:none}
+.peek .umb{display:none;position:absolute;left:-6px;right:-6px;top:-30px;width:calc(100% + 12px);height:auto;filter:drop-shadow(0 4px 6px rgb(60 40 20 / .2))}
+.peek .umb::after{content:""}
+[data-wx="rain"] .peek .umb,[data-wx="storm"] .peek .umb{display:block}
+.hdate{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.wxchip{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px 0 8px;border-radius:16px;background:var(--glass);border:1px solid var(--glass-line);color:var(--ink);font-size:.86rem;font-weight:700;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.wxchip svg.i{width:18px;height:18px;color:var(--accent)}
+.wxchip b{font-weight:900}.wxchip span{color:var(--muted)}
+.wxchip.add span{color:var(--ink)}
+.wxnow{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px;border-radius:18px;background:var(--surface2)}
+.wxnow svg.i{width:44px;height:44px;color:var(--accent)}
+.wxnow div{display:flex;flex-direction:column}.wxnow b{font-size:1.6rem;font-weight:900;line-height:1.1}
+.wxfind{display:flex;gap:8px}.wxfind input{flex:1;min-width:0}
+@media (prefers-reduced-motion:no-preference){
+  .scene .rainfx i{top:-20px!important;animation:rainfall linear infinite}
+  @keyframes rainfall{to{transform:translate(-42px,370px) rotate(14deg)}}
+  .scene .bolt{animation:bolt 7s infinite}
+  @keyframes bolt{0%,88%,94%,100%{opacity:0}89%,92%{opacity:1}}
+  [data-wx="storm"] .scene .sky{animation:flash 7s infinite}
+  @keyframes flash{0%,88%,94%,100%{filter:none}89%,92%{filter:brightness(1.35)}}
+  .scene .xmas g circle[r="20"]{animation:glow 2.4s ease-in-out infinite}
+  @keyframes glow{50%{opacity:.12}}
+}
 </style>
 
 </head>
@@ -554,6 +603,7 @@ const P={
  back:'<path d="M15 5l-7 7 7 7"/>',
  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',pulse:'<path d="M3 12h4l3-7 4 14 3-7h4"/>'
 };
+P.pin='<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>';
 const ic=(n,cls="i")=>`<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${P[n]||P.tag}</svg>`;
 const NAVI={home:'<path d="M12 3.2 2.8 10.4a1 1 0 0 0 .6 1.8H5V20a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1v-7.8h1.6a1 1 0 0 0 .6-1.8z"/>',
  wallets:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h10A2.5 2.5 0 0 1 19 6.5V7h-1.5a.5.5 0 0 1 0 0H6.5a1 1 0 0 0 0 2H19.5A1.5 1.5 0 0 1 21 10.5v8a2.5 2.5 0 0 1-2.5 2.5h-12A2.5 2.5 0 0 1 4 18.5zM16.5 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>',
@@ -595,19 +645,60 @@ ${o.mood==="worried"?`<path d="M60 76 V78 M54 83 C57 79.5 63 79.5 66 83" fill="n
 ${paws?`<g stroke="${ink}" stroke-width="2.4" fill="#FFFDF8"><path d="M30 118 C30 106 52 106 52 118 C52 124 30 124 30 118Z"/><path d="M68 118 C68 106 90 106 90 118 C90 124 68 124 68 118Z"/></g><g stroke="${ink}" stroke-width="1.8" stroke-linecap="round"><path d="M37 113v4M45 113v4M75 113v4M83 113v4"/></g>`:""}
 </svg>`}
 const PAW=`<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="var(--accent)"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><ellipse cx="5.6" cy="10.4" rx="2.2" ry="2.8"/><ellipse cx="9.6" cy="6.4" rx="2.2" ry="2.9"/><ellipse cx="14.4" cy="6.4" rx="2.2" ry="2.9"/><ellipse cx="18.4" cy="10.4" rx="2.2" ry="2.8"/></g></svg>`;
-const SCENE=`<div class="sky"></div>
+const RAIN=(()=>{let h="",x=7;for(let i=0;i<38;i++){x=(x*37+11)%97;const l=(i*2.7+x%5)%100,t=(x*3)%90,d=(.55+(x%7)/14).toFixed(2),dl=(-(x%13)/7).toFixed(2);h+=`<i style="left:${l.toFixed(1)}%;top:${t}%;animation-duration:${d}s;animation-delay:${dl}s"></i>`}return h})();
+const SCENE=`<div class="sky"></div><div class="fogfx"></div>
 <svg class="hills" viewBox="0 180 400 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--bg);stop-opacity:0"/><stop offset="1" style="stop-color:var(--bg)"/></linearGradient></defs>
 <path d="M0 222 C70 192 150 200 220 214 C280 226 340 196 400 198 V330 H0Z" style="fill:var(--hill2)"/>
 <path d="M0 248 C90 226 170 224 250 236 C310 246 360 230 400 222 V330 H0Z" style="fill:var(--hill1)"/>
 <rect y="262" width="400" height="68" fill="url(#fade)"/></svg>
 <div class="decor"><svg viewBox="0 0 400 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="sung"><stop offset=".55" style="stop-color:var(--sun)"/><stop offset="1" style="stop-color:var(--sun);stop-opacity:0"/></radialGradient></defs>
 <g style="fill:#fff;fill-opacity:var(--star)"><circle cx="40" cy="40" r="1.2"/><circle cx="120" cy="24" r="1"/><circle cx="170" cy="70" r="1.3"/><circle cx="230" cy="30" r="1"/><circle cx="330" cy="50" r="1.2"/><circle cx="370" cy="20" r="1"/><circle cx="80" cy="95" r="1"/><circle cx="290" cy="100" r="1"/></g>
-<circle cx="282" cy="78" r="44" fill="url(#sung)"/><circle cx="282" cy="78" r="26" style="fill:var(--sun)"/>
+<g class="sunx"><circle cx="282" cy="78" r="44" fill="url(#sung)"/><circle cx="282" cy="78" r="26" style="fill:var(--sun)"/><circle class="moonsh" cx="294" cy="70" r="22" style="fill:var(--sky1)"/></g>
 <g style="fill:var(--cloud)" opacity=".95"><g><ellipse cx="78" cy="70" rx="38" ry="15"/><circle cx="66" cy="60" r="15"/><circle cx="88" cy="54" r="19"/></g><g opacity=".9"><ellipse cx="172" cy="34" rx="22" ry="8"/><circle cx="170" cy="28" r="10"/></g><g><ellipse cx="248" cy="112" rx="30" ry="11"/><circle cx="240" cy="104" r="12"/><circle cx="257" cy="101" r="13"/></g></g>
-<path d="M200 68q6-5 12 0M212 62q5-4 10 0" fill="none" stroke="#6E8FA8" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+<g class="xcl"><g style="fill:var(--cloud)"><ellipse cx="270" cy="84" rx="62" ry="22"/><circle cx="246" cy="70" r="24"/><circle cx="282" cy="58" r="32"/><circle cx="318" cy="74" r="22"/></g><g style="fill:var(--cloud)" opacity=".85"><ellipse cx="120" cy="52" rx="50" ry="17"/><circle cx="104" cy="42" r="18"/><circle cx="132" cy="36" r="22"/></g></g>
+<path class="bolt" d="M286 98 L274 124 H286 L276 150 L300 118 H288 L296 98Z" fill="#FFE27A" stroke="#F2B33D" stroke-width="1.5" stroke-linejoin="round"/>
+<g class="birds"><path d="M200 68q6-5 12 0M212 62q5-4 10 0" fill="none" stroke="#6E8FA8" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></g>
 <g transform="translate(362 166)"><rect x="-3" y="18" width="6" height="40" rx="3" style="fill:var(--trunk)"/><circle cx="0" cy="10" r="20" style="fill:var(--leaf)"/><circle cx="-7" cy="3" r="9" fill="#fff" opacity=".18"/></g>
-<g fill="#fff" opacity=".8"><circle cx="300" cy="244" r="2"/><circle cx="318" cy="258" r="1.6"/><circle cx="270" cy="262" r="1.8"/></g></svg></div>`;
+<g class="xmas"><path d="M345 0 V112" stroke="#8B6A4E" stroke-width="1.2"/><g transform="translate(345 130)"><circle r="20" fill="#FFD866" opacity=".35"/><path d="M0 -17 L5 -6 L17 -5 L8 3 L11 15 L0 9 L-11 15 L-8 3 L-17 -5 L-5 -6Z" fill="#E8483F" stroke="#B8302A" stroke-width="1.2" stroke-linejoin="round"/><circle r="5" fill="#FFD866"/><path d="M-6 14 L-9 34 M0 11 L0 36 M6 14 L9 34" stroke="#F2B33D" stroke-width="2" stroke-linecap="round"/></g>
+<g transform="translate(362 166)"><path d="M-19 4 Q0 14 19 4 M-17 18 Q0 26 17 16" fill="none" stroke="#5C7A4A" stroke-width=".8"/><circle cx="-14" cy="7" r="2.4" fill="#E8483F"/><circle cx="-5" cy="10" r="2.4" fill="#FFD866"/><circle cx="5" cy="10" r="2.4" fill="#5AA9E6"/><circle cx="14" cy="7" r="2.4" fill="#E8483F"/><circle cx="-10" cy="21" r="2.4" fill="#5AA9E6"/><circle cx="0" cy="23" r="2.4" fill="#E8483F"/><circle cx="10" cy="20" r="2.4" fill="#FFD866"/></g></g>
+<g fill="#fff" opacity=".8"><circle cx="300" cy="244" r="2"/><circle cx="318" cy="258" r="1.6"/><circle cx="270" cy="262" r="1.8"/></g></svg></div><div class="rainfx">${RAIN}</div>`;
 
+/* ---------- live weather sky (Open-Meteo, free, no key). Location stays on this phone. ---------- */
+const UMB=`<svg class="umb" viewBox="0 0 120 80" aria-hidden="true"><path d="M60 8 C28 8 8 30 6 50 C14 44 22 44 30 50 C38 44 50 44 60 50 C70 44 82 44 90 50 C98 44 106 44 114 50 C112 30 92 8 60 8Z" fill="#E8648A" stroke="#4A3426" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 8 C48 20 44 36 46 50 M60 8 C72 20 76 36 74 50" fill="none" stroke="#4A3426" stroke-width="1.6" opacity=".5"/><path d="M60 4 V8" stroke="#4A3426" stroke-width="3" stroke-linecap="round"/></svg>`;
+const WX=(()=>{try{return JSON.parse(lsGetP("wx")||"{}")}catch{return{}}})();
+const wxLoc=()=>{try{const l=JSON.parse(lsGetP("wxloc")||"null");return l&&isFinite(l.lat)&&isFinite(l.lon)?l:null}catch{return null}};
+function wxKind(c){if(c==null)return"";if(c<=1)return"clear";if(c===2)return"partly";if(c===45||c===48)return"fog";if(c>=95)return"storm";if((c>=51&&c<=67)||(c>=80&&c<=82))return"rain";return"cloudy"}
+const WXN={clear:"Clear",partly:"Partly cloudy",cloudy:"Cloudy",fog:"Foggy",rain:"Rainy",storm:"Thunderstorm"};
+const wxFresh=()=>wxLoc()&&WX.at&&Date.now()-WX.at<3*3600e3;
+function skyNow(){const n=new Date(),h=n.getHours()+n.getMinutes()/60,m=n.getMonth()+1,d=n.getDate();
+  const tod=h<5||h>=18.25?"night":h<6.25?"dawn":h>=17?"dusk":"day";
+  const ssn=(m===12||(m===1&&d<=6))?"xmas":(m>=3&&m<=5)?"summer":(m>=6&&m<=11)?"rainy":"cool";
+  return{tod,ssn,wx:wxFresh()?wxKind(WX.code):""}}
+function applySky(){const r=document.documentElement,k=skyNow();
+  if(window.SKY_TEST)Object.assign(k,window.SKY_TEST);
+  r.dataset.tod=k.tod;r.dataset.ssn=k.ssn;if(k.wx)r.dataset.wx=k.wx;else delete r.dataset.wx}
+const WXI={clear:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  night:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/>',
+  partly:'<path d="M8 4.5v1.2M3.6 9H4.8M4.9 5.9l.9.9M12 6.8a4 4 0 0 0-6.9 3.4"/><path d="M8 19h9a3.5 3.5 0 0 0 .3-7A5 5 0 0 0 8 13.5 2.8 2.8 0 0 0 8 19Z"/>',
+  cloudy:'<path d="M7 18h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 12a3 3 0 0 0 1 6Z"/>',
+  fog:'<path d="M4 9h16M6 13h12M4 17h16"/>',
+  rain:'<path d="M7 14h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 8a3 3 0 0 0 1 6Z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',
+  storm:'<path d="M7 13h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 7a3 3 0 0 0 1 6Z"/><path d="M12.5 14l-2.5 4h3l-2 4"/>'};
+const wxIc=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${WXI[k]||WXI.cloudy}</svg>`;
+function wxChip(){const k=skyNow();
+  if(k.wx&&WX.temp!=null){const ico=(k.wx==="clear"||k.wx==="partly")&&k.tod==="night"?"night":k.wx;
+    return `<button class="wxchip" data-a="wxSheet" aria-label="${esc(WXN[k.wx])}, ${WX.temp} degrees in ${esc(wxLoc()?.place||"your area")}. Weather settings">${wxIc(ico)}<b>${WX.temp}°</b><span>${esc(WXN[k.wx])}</span></button>`}
+  if(lsGetP("wxoff")==="1"||wxLoc())return"";
+  return `<button class="wxchip add" data-a="wxSheet">${wxIc("partly")}<span>Add weather</span></button>`}
+function wxPaint(){applySky();document.querySelectorAll("[data-wxchip]").forEach(e=>e.innerHTML=wxChip())}
+let wxBusy=false;
+async function wxFetch(force){const L=wxLoc();if(!L||wxBusy||(typeof navigator!=="undefined"&&navigator.onLine===false))return false;
+  if(!force&&WX.at&&Date.now()-WX.at<30*60e3){wxPaint();return true}
+  wxBusy=true;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&current=temperature_2m,weather_code,is_day&timezone=auto`);
+    const c=(await r.json())?.current;if(!r.ok||!c)return false;
+    Object.assign(WX,{code:c.weather_code,temp:Math.round(c.temperature_2m),at:Date.now()});lsSetP("wx",JSON.stringify(WX));wxPaint();return true}
+  catch{return false}finally{wxBusy=false}}
+function wxSetLoc(l){lsSetP("wxloc",JSON.stringify(l));lsSetP("wxoff","0");WX.at=0;lsSetP("wx",JSON.stringify(WX))}
 /* ---------- state ---------- */
 const LOCKED=["iba","utang"];
 const DEFAULT_CATS=[["pagkain","Food"],["grocery","Groceries"],["transpo","Transport and gas"],["bahay","Rent and home"],["utilities","Electricity and water"],["load","Load and internet"],["kalusugan","Health"],["pamilya","Family"],["luho","Fun and leisure"],["utang","Debt payments"],["iba","Other"]].map(([id,name])=>({id,name}));
@@ -836,8 +927,8 @@ function banners(){let h="";if(S.mode==="live"&&saveErr)h+=`<div class="banner b
   else if(S.local)h+=`<div class="banner"><p class="small">Your records are saved in this browser only. Clearing site data erases them, and other devices cannot see them.</p></div>`;return h}
 function header({title,sub="",left="",right="",greet=false,quote=""}){
   return `<header class="hdr"><div class="hrow">${left}<span class="sp"></span><span class="saved" data-saved></span>${right}</div>
-  <div class="htitle">${greet?`<p class="hdate">${esc(dLong(today()))}</p><h1>${title}, ${sub}!</h1>${quote?`<p class="quote">${esc(quote)}</p>`:""}${bookToggle()}`:`<h1>${title}</h1>${sub?`<p>${sub}</p>`:""}`}</div>
-  <div class="peek" title="${esc(moodText())}">${dog({paws:1,mood:miyaMood()})}</div></header>`}
+  <div class="htitle">${greet?`<p class="hdate">${esc(dLong(today()))}<span data-wxchip>${wxChip()}</span></p><h1>${title}, ${sub}!</h1>${quote?`<p class="quote">${esc(quote)}</p>`:""}${bookToggle()}`:`<h1>${title}</h1>${sub?`<p>${sub}</p>`:""}`}</div>
+  <div class="peek" title="${esc(moodText())}">${UMB}${dog({paws:1,mood:miyaMood()})}</div></header>`}
 const backBtn=`<button class="gb" data-a="sub" data-id="" aria-label="Back">${ic("back")}</button>`;
 
 function txRow(t,act=false){const sign=t.type==="exp"?-1:1,sub=t.type==="xfer"?`${wName(t.wallet)} → ${wName(t.to)}`:`${catName(t.cat)} · ${wName(t.wallet)} · ${dShort(t.date)}`;
@@ -1477,7 +1568,7 @@ const A={
  purgeOne:id=>openForm({title:"Delete forever?",note:"This cannot be undone.",submit:"Delete forever",fields:[],onSave:()=>{S.core.trash=S.core.trash.filter(x=>x.id!==id);toast("Deleted forever")}}),
  emptyTrash:()=>openForm({title:"Delete everything forever?",note:"Everything in Recently deleted will be gone. This cannot be undone.",submit:"Delete all",fields:[],onSave:()=>{S.core.trash=[];toast("Recently deleted is empty")}}),
  alerts:()=>{const a=alerts(),d=$("#dlg");current=null;d.innerHTML=`<h2>Reminders</h2><div style="margin-top:8px">${a.map(x=>`<div class="row"><span class="tag ${x.lvl}">${x.lvl==="bad"?"Urgent":x.lvl==="warn"?"Soon":"Check"}</span><div class="grow"><div class="name">${esc(x.title)}</div><div class="small muted">${esc(x.sub)}</div></div>${x.key?`<button class="btn sm pri" data-a="payItem" data-id="${esc(x.key)}" data-close>Pay</button>`:x.pay?`<button class="btn sm pri" data-a="gotPay" data-id="${esc(x.pay)}" data-close>Mark received</button>`:""}</div>`).join("")||emptyBox("No reminders. You are all caught up.")}</div><p class="small muted" style="margin-block:10px">Reminders appear when you open the app.</p><div class="actions"><button class="btn" data-a="frmClose">Close</button></div>`;if(!d.open)d.showModal()},
- settings:()=>{const live=S.mode==="live";openSheet("Settings",[...(live?[["Name and PIN","editAcct","","user"]]:[]),["Appearance","theme","","sun"],["Arrange Home","homeEdit","","list"],["Rename "+(S.core.mascot||"Miya"),"mascotName","","heart"],[S.hide?"Show amounts":"Hide amounts","hide","",S.hide?"eye":"eyeoff"],["Categories and budgets","fin","budgets","pie"],["Recently deleted","goTrash","","trash"],...(dl?[["Save all records as CSV","csvAll","","csv"]]:[]),...(live&&S.acct.hash?[["Lock now","lockNow","","lock"]]:[]),["Switch account","switch","","people"],...(live?[["Delete account","delAcct","","trash",1]]:[])],live?`Signed in as <b>${esc(S.acct.name)}</b>`:"You are viewing sample data.")},
+ settings:()=>{const live=S.mode==="live";openSheet("Settings",[...(live?[["Name and PIN","editAcct","","user"]]:[]),["Appearance","theme","","sun"],["Weather sky","wxSheet","","pin"],["Arrange Home","homeEdit","","list"],["Rename "+(S.core.mascot||"Miya"),"mascotName","","heart"],[S.hide?"Show amounts":"Hide amounts","hide","",S.hide?"eye":"eyeoff"],["Categories and budgets","fin","budgets","pie"],["Recently deleted","goTrash","","trash"],...(dl?[["Save all records as CSV","csvAll","","csv"]]:[]),...(live&&S.acct.hash?[["Lock now","lockNow","","lock"]]:[]),["Switch account","switch","","people"],...(live?[["Delete account","delAcct","","trash",1]]:[])],live?`Signed in as <b>${esc(S.acct.name)}</b>`:"You are viewing sample data.")},
  goTrash:()=>{S.tab="wallets";S.sub="trash";render();scrollTo(0,0)},
  mascotName:()=>openForm({title:"Rename your Shih Tzu",fields:[{id:"name",label:"Name",value:S.core.mascot||"Miya"}],onSave:v=>{const n=v.name.trim().slice(0,20);if(!n)return fail("Enter a name.");S.core.mascot=n;toast(`Hi, ${n}!`)}}),
  frmClose:()=>{$("#dlg").close();current=null},
@@ -1739,7 +1830,7 @@ function homeEdit(){const{order,hide}=homeLayout(),d=$("#dlg");current=null;
   if(!d.open)d.showModal()}
 /* Appearance: follow the phone, or always light / dark. Saved on this device. */
 function applyTheme(){const t=lsGetP("theme")||"auto";if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
-  const dark=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#1B1712":"#F1A24B")}
+  const dark=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dk",dark);document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#1B1712":"#F1A24B")}
 applyTheme();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme)}catch{}
 Object.assign(A,{homeEdit:()=>homeEdit(),
   homeMove:id=>{const[k,dir]=id.split("|"),{order}=homeLayout(),i=order.indexOf(k),j=i+(+dir);if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];S.core.home={...(S.core.home||{}),order};changed();homeEdit()},
@@ -1883,6 +1974,33 @@ function addSheet(){const d=$("#dlg");current=null;
   d.innerHTML=`<h2>Add</h2><div class="qadd"><button class="q-exp" data-a="newExp" data-close><span class="ico">${ic("outA")}</span>Expense</button><button class="q-inc" data-a="newInc" data-close><span class="ico">${ic("inA")}</span>Income</button><button class="q-xfer" data-a="newXfer" data-close><span class="ico">${ic("swap")}</span>Transfer</button></div>
   <p class="sheetsub">More</p><div class="moregrid">${more.map(([l,a,i])=>`<button data-a="${a}" data-close><span class="ico">${ic(i)}</span>${esc(l)}</button>`).join("")}</div>
   <div class="actions" style="margin-top:12px"><button class="btn" data-a="frmClose">Close</button></div>`;if(!d.open)d.showModal()}
+function wxSheet(){const d=$("#dlg");current=null;const L=wxLoc(),k=skyNow();
+  const now=k.wx&&WX.temp!=null?`<div class="wxnow">${wxIc((k.wx==="clear"||k.wx==="partly")&&k.tod==="night"?"night":k.wx)}<div><b class="num">${WX.temp}°C</b><span>${esc(WXN[k.wx])}</span><span class="muted small">${esc(L?.place||"")} · updated ${new Date(WX.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span></div></div>`:"";
+  d.innerHTML=`<h2>Weather</h2><p class="small muted" style="margin-top:4px">Miya's sky follows the real weather where you are: sun, clouds, rain, storms and night.</p>${now}
+  <div class="sheetlist" style="margin-top:12px"><button data-a="wxGps"><span class="ico">${ic("pin")}</span>Use my location</button></div>
+  <div class="fld" style="margin-top:12px"><label for="wx-q">Or type your city</label><div class="wxfind"><input id="wx-q" placeholder="e.g. Davao, Cebu, Baguio" autocomplete="off" enterkeyhint="search"><button class="btn sm" data-a="wxFind">Search</button></div></div>
+  <div id="wx-res" class="sheetlist"></div><p class="small muted" id="wx-msg" role="status" style="margin-top:8px"></p>
+  <p class="small muted" style="margin-top:10px">Your location stays on this phone. It's only used to get the weather from Open-Meteo and is never saved to your account.</p>
+  <div class="actions" style="margin-top:12px">${L?`<button class="btn" data-a="wxOff">Turn off weather</button>`:""}<button class="btn pri" data-a="frmClose">Done</button></div>`;
+  if(!d.open)d.showModal()}
+const wxMsg=t=>{const m=$("#wx-msg");if(m)m.textContent=t};
+Object.assign(A,{wxSheet:()=>wxSheet(),
+  wxGps:()=>{if(!navigator.geolocation){wxMsg("This phone can't share its location. Type your city instead.");return}wxMsg("Finding you…");
+    navigator.geolocation.getCurrentPosition(async p=>{wxSetLoc({lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2),place:"Your location"});
+      const ok=await wxFetch(true);if(ok){$("#dlg").close();toast("Miya's sky now follows your weather.")}else wxMsg("Couldn't get the weather right now. Try again later.")},
+      ()=>wxMsg("Location is blocked. Allow it in your browser settings, or type your city instead."),{timeout:12000,maximumAge:3600e3})},
+  wxFind:async()=>{const q=($("#wx-q")?.value||"").trim();if(q.length<2){wxMsg("Type at least 2 letters.");return}wxMsg("Searching…");
+    try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`);const res=(await r.json())?.results||[];
+      window.WXR=res;$("#wx-res").innerHTML=res.map((c,i)=>`<button data-a="wxPick" data-id="${i}"><span class="ico">${ic("pin")}</span>${esc([c.name,c.admin1,c.country].filter(Boolean).join(", "))}</button>`).join("");
+      wxMsg(res.length?"Tap your city.":"No place found. Check the spelling.")}catch{wxMsg("Can't search right now. Check your internet.")}},
+  wxPick:async i=>{const c=window.WXR?.[+i];if(!c)return;wxSetLoc({lat:+c.latitude.toFixed(2),lon:+c.longitude.toFixed(2),place:c.name});
+    const ok=await wxFetch(true);if(ok){$("#dlg").close();toast(`Miya's sky now shows the weather in ${c.name}.`)}else wxMsg("Couldn't get the weather right now. Try again later.")},
+  wxOff:()=>{try{localStorage.removeItem("notebook:wxloc");localStorage.removeItem("notebook:wx")}catch{}lsSetP("wxoff","1");for(const k in WX)delete WX[k];$("#dlg").close();wxPaint();toast("Weather turned off.")}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="wx-q"){e.preventDefault();A.wxFind()}});
+applySky();setInterval(()=>{wxPaint();wxFetch()},10*60e3);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){wxPaint();wxFetch()}});
+addEventListener("online",()=>wxFetch());
+setTimeout(()=>wxFetch(),1500);
 /* segmented choices and category chips inside forms */
 document.addEventListener("click",e=>{const b=e.target.closest("[data-seg]");if(!b)return;const inp=document.getElementById(b.dataset.seg);if(!inp)return;
   inp.value=b.dataset.v;b.parentElement.querySelectorAll("[data-seg]").forEach(x=>x.setAttribute("aria-checked",String(x===b)));if(current&&$("#frm"))syncForm()});
@@ -2172,7 +2290,7 @@ Object.assign(A,{
   accessLog:async()=>{const r=await SB.from("access_log").select("action,at").order("at",{ascending:false}).limit(40);const d=$("#dlg");current=null;
     d.innerHTML=`<h2>Who viewed my account</h2><p class="small muted" style="margin-top:4px">Support can only view your records while you allow it.</p><div style="margin-top:8px">${(r.data||[]).map(x=>`<div class="row"><div class="grow"><div class="name">${esc(x.action)}</div><div class="small muted">${new Date(x.at).toLocaleString("en-PH")}</div></div></div>`).join("")||`<p class="muted">Nobody has viewed your records.</p>`}</div><div class="actions" style="margin-top:10px"><button class="btn" data-a="frmClose">Close</button></div>`;if(!d.open)d.showModal()},
   settings:()=>{const live=S.mode==="live";openSheet("Settings",[...(live?[["Name and PIN","editAcct","","user"],["Subscription","subInfo","","coin"],["Bill reminders on this phone","notif","","bell"],["Family sharing","famSheet","","people"],["Invite friends, get free months","inviteSheet","","gift"],["Support access","support","","shield"],["Who viewed my account","accessLog","","eye"]]:[]),
-      ["Appearance","theme","","sun"],["Arrange Home","homeEdit","","list"],["Rename "+(S.core?.mascot||"Miya"),"mascotName","","heart"],[S.hide?"Show amounts":"Hide amounts","hide","",S.hide?"eye":"eyeoff"],["Categories and budgets","fin","budgets","pie"],["Recently deleted","goTrash","","trash"],
+      ["Appearance","theme","","sun"],["Weather sky","wxSheet","","pin"],["Arrange Home","homeEdit","","list"],["Rename "+(S.core?.mascot||"Miya"),"mascotName","","heart"],[S.hide?"Show amounts":"Hide amounts","hide","",S.hide?"eye":"eyeoff"],["Categories and budgets","fin","budgets","pie"],["Recently deleted","goTrash","","trash"],
       ...(live?[["Save all records as CSV","csvAll","","csv"],["Download a backup","backup","","csv"]]:[]),...(live&&S.acct?.hash?[["Lock now","lockNow","","lock"]]:[]),...(PROFILE?.role==="admin"?[["Admin dashboard","adminPage","","spark"]]:[]),
       ...(live?[["Sign out","signOut","","user"],["Delete my account","delAcct","","trash",1]]:[["Sign up or sign in","switch","","user"]])],
       live?`Signed in as <b>${esc(PROFILE?.email||S.acct.name)}</b>`:"You are viewing sample data.")},
