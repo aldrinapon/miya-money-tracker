@@ -1986,7 +1986,7 @@ function wxSheet(){const d=$("#dlg");current=null;const L=wxLoc(),k=skyNow();
 const wxMsg=t=>{const m=$("#wx-msg");if(m)m.textContent=t};
 Object.assign(A,{wxSheet:()=>wxSheet(),
   wxGps:()=>{if(!navigator.geolocation){wxMsg("This phone can't share its location. Type your city instead.");return}wxMsg("Finding you…");
-    navigator.geolocation.getCurrentPosition(async p=>{wxSetLoc({lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2),place:"Your location"});
+    navigator.geolocation.getCurrentPosition(async p=>{wxSetLoc({lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2),place:"Your location",gps:1,t:Date.now()});
       const ok=await wxFetch(true);if(ok){$("#dlg").close();toast("Miya's sky now follows your weather.")}else wxMsg("Couldn't get the weather right now. Try again later.")},
       ()=>wxMsg("Location is blocked. Allow it in your browser settings, or type your city instead."),{timeout:12000,maximumAge:3600e3})},
   wxFind:async()=>{const q=($("#wx-q")?.value||"").trim();if(q.length<2){wxMsg("Type at least 2 letters.");return}wxMsg("Searching…");
@@ -1997,10 +1997,20 @@ Object.assign(A,{wxSheet:()=>wxSheet(),
     const ok=await wxFetch(true);if(ok){$("#dlg").close();toast(`Miya's sky now shows the weather in ${c.name}.`)}else wxMsg("Couldn't get the weather right now. Try again later.")},
   wxOff:()=>{try{localStorage.removeItem("notebook:wxloc");localStorage.removeItem("notebook:wx")}catch{}lsSetP("wxoff","1");for(const k in WX)delete WX[k];$("#dlg").close();wxPaint();toast("Weather turned off.")}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="wx-q"){e.preventDefault();A.wxFind()}});
-applySky();setInterval(()=>{wxPaint();wxFetch()},10*60e3);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){wxPaint();wxFetch()}});
+applySky();setInterval(()=>{wxPaint();wxAuto()},10*60e3);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){wxPaint();if(wxStarted)wxAuto()}});
 addEventListener("online",()=>wxFetch());
-setTimeout(()=>wxFetch(),1500);
+/* Automatic: ask for location once (after the app is open and nothing else is on screen), then keep it fresh on its own. */
+const wxGpsGet=(age=3600e3)=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,no,{timeout:15000,maximumAge:age}):no());
+async function wxPerm(){try{return(await navigator.permissions.query({name:"geolocation"})).state}catch{return"unknown"}}
+async function wxAuto(){if(lsGetP("wxoff")==="1"||!S.core||!$("#gate")?.hidden||$("#dlg")?.open||document.hidden)return false;
+  const L=wxLoc(),perm=await wxPerm();
+  if(!L){if(lsGetP("wxasked")==="1"&&perm!=="granted")return true;lsSetP("wxasked","1");
+    try{const p=await wxGpsGet();wxSetLoc({lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2),place:"Your location",gps:1,t:Date.now()});await wxFetch(true)}catch{wxPaint()}return true}
+  if(L.gps&&perm==="granted"&&Date.now()-(L.t||0)>3*3600e3){try{const p=await wxGpsGet(0),n={lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2),place:"Your location",gps:1,t:Date.now()};
+    const moved=Math.abs(n.lat-L.lat)+Math.abs(n.lon-L.lon)>.05;lsSetP("wxloc",JSON.stringify(n));if(moved){WX.at=0;await wxFetch(true);return true}}catch{}}
+  await wxFetch();return true}
+let wxStarted=false;const wxKick=setInterval(async()=>{if(wxStarted)return;if(await wxAuto()){wxStarted=true;clearInterval(wxKick)}},2500);
 /* segmented choices and category chips inside forms */
 document.addEventListener("click",e=>{const b=e.target.closest("[data-seg]");if(!b)return;const inp=document.getElementById(b.dataset.seg);if(!inp)return;
   inp.value=b.dataset.v;b.parentElement.querySelectorAll("[data-seg]").forEach(x=>x.setAttribute("aria-checked",String(x===b)));if(current&&$("#frm"))syncForm()});
