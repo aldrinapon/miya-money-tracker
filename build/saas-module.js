@@ -118,7 +118,7 @@ const _render=render;render=function(){_render();clearTimeout(schedTimer);schedT
 /* Pull down to refresh: sync anything waiting, then reload your records from the server. */
 window.pullRefresh=async()=>{if(S.mode!=="live"||!S.acct)return;try{await settle();if(backend?.flush)await backend.flush();const tab=S.tab;await openAcct(S.acct,S.book);S.tab=tab;render();toast(isOffline?"You're offline. Showing what's saved on this phone.":"Up to date")}catch{toast("Couldn't refresh. Check your internet.")}};
 /* ---------- family book: one shared book for the household ---------- */
-window.FAMILY_ON=true;window.RECEIPTS_ON=true;let FAM=null;
+window.FAMILY_ON=true;window.RECEIPTS_ON=true;window.SCAN_IMPL=mode=>scanReceipt(mode);let FAM=null;
 async function famLoad(){try{const r=await SB.rpc("fam_info");FAM=r.error?null:r.data}catch{FAM=null}return FAM}
 async function switchFamily(){if(S.mode!=="live"){toast("Create an account to share a family book.");return}if(S.book==="fam")return;
   try{await settle();await famLoad();let lid=FAM?.ledger;
@@ -150,7 +150,7 @@ async function readReceiptAI(blob){const a=PROFILE?accessInfo(PROFILE):{};if(!CF
   const{data:{session}}=await SB.auth.getSession();const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/ask-miya",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:CFG.SUPABASE_ANON_KEY},
     body:JSON.stringify({receipt:{data:await blobB64(blob),type:"image/jpeg"},cats:S.core.cats.map(c=>[c.id,c.name])})});
   if(!r.ok)return null;const j=await r.json();try{return JSON.parse(String(j.text||"").replace(/^```json|```$/g,"").trim())}catch{return null}}
-async function scanReceipt(){const blob=await scanFlow({read:b=>readReceiptAI(b),afterPick:b=>{PENDING_PHOTO=b}});if(!blob)return;
+async function scanReceipt(mode="cam"){const blob=await scanFlow({mode,read:b=>readReceiptAI(b),afterPick:b=>{PENDING_PHOTO=b}});if(!blob)return;
   const d=$("#dlg"),stop=()=>{PENDING_PHOTO=null;d.removeEventListener("close",stop)};d.addEventListener("close",()=>setTimeout(stop,0),{once:true})}
 const _addTx=addTx;addTx=function(t){const x=_addTx(t);if(PENDING_PHOTO&&t.type!=="xfer"&&!t.rec&&!t.ref){const b=PENDING_PHOTO;PENDING_PHOTO=null;uploadReceipt(x,b).then(()=>toast("Receipt photo saved"),()=>toast("Saved, but the photo didn't upload. Try again from the record."))}return x};
 async function viewReceipt(id){const t=S.tx.find(x=>x.id===id);if(!t?.photo)return;const r=await SB.storage.from("receipts").download(t.photo);if(r.error)return toast("Couldn't load the photo. Check your internet.");
@@ -240,7 +240,7 @@ Object.assign(A,{
   noop:()=>{},inviteSheet:()=>inviteSheet(),
   refShare:async link=>{try{if(navigator.share){await navigator.share({title:"MIYA money tracker",text:"Track your money with MIYA! Use my link and we both get a free month when you subscribe:",url:link});return}}catch{return}A.refCopy(link)},
   refCopy:link=>{navigator.clipboard?.writeText(link).then(()=>toast("Link copied"),()=>toast(link))},
-  scanReceipt:()=>scanReceipt(),rcView:id=>viewReceipt(id),
+  rcView:id=>viewReceipt(id),
   rcRemove:async id=>{const t=S.tx.find(x=>x.id===id);if(!t?.photo)return;await SB.storage.from("receipts").remove([t.photo]).catch(()=>{});delete t.photo;changed();closeForm();toast("Photo removed")},
   rcReplace:async id=>{const t=S.tx.find(x=>x.id===id);const f=await pickImage();if(!f||!t)return;try{await uploadReceipt(t,await shrinkImage(f));toast("Photo replaced");viewReceipt(id)}catch{toast("Couldn't upload the photo.")}},
   notif:async()=>{const sub=await pushSub().catch(()=>null),on=!!sub&&Notification.permission==="granted";

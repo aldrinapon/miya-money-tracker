@@ -609,6 +609,7 @@ const P={
  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',pulse:'<path d="M3 12h4l3-7 4 14 3-7h4"/>'
 };
 P.pin='<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>';
+P.upload='<path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>';
 const ic=(n,cls="i")=>`<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${P[n]||P.tag}</svg>`;
 const NAVI={home:'<path d="M12 3.2 2.8 10.4a1 1 0 0 0 .6 1.8H5V20a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1v-7.8h1.6a1 1 0 0 0 .6-1.8z"/>',
  wallets:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h10A2.5 2.5 0 0 1 19 6.5V7h-1.5a.5.5 0 0 1 0 0H6.5a1 1 0 0 0 0 2H19.5A1.5 1.5 0 0 1 21 10.5v8a2.5 2.5 0 0 1-2.5 2.5h-12A2.5 2.5 0 0 1 4 18.5zM16.5 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>',
@@ -1277,7 +1278,8 @@ function openForm({title,fields,submit,onSave,onDelete,note}){const d=$("#dlg");
     :`<input id="${id}" name="${f.id}" type="${f.type==="date"?"date":f.type==="pin"?"password":"text"}" ${f.type==="money"?'inputmode="decimal"':f.type==="pin"||f.type==="int"?'inputmode="numeric"':""} value="${esc(v)}" ${f.big?'class="big" autofocus':""} autocomplete="off" maxlength="${f.type==="pin"?6:f.type==="money"||f.type==="int"?16:f.max||80}" placeholder="${esc(f.ph||"")}">`;
     return `<div class="fld" data-f="${f.id}"><label ${f.type==="seg"||f.type==="chips"?"":`for="${id}"`}>${esc(f.label)}</label>${f.type==="money"?`<div class="mrow">${ctl}<button type="button" class="ib" data-a="calc" data-id="${id}" aria-label="Open calculator for ${esc(f.label)}" title="Calculator">${ic("calc")}</button></div>`:ctl}${f.hint?`<span class="hint2">${esc(f.hint)}</span>`:""}</div>`}).join("")}
     <p class="err" id="frm-err" hidden></p><div class="actions">${onDelete?`<button type="button" class="btn dng left" data-a="frmDel">Delete</button>`:""}<button type="button" class="btn" data-a="frmClose">Close</button><button class="btn pri">${esc(submit||"Save")}</button></div></form>`;
-  syncForm();if(!d.open)d.showModal()}
+  syncForm();if(!d.open)d.showModal();
+  d.querySelectorAll('.chips [aria-checked="true"]').forEach(b=>{const r=b.parentElement;r.scrollLeft=b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2})}
 function openSheet(title,items,note=""){const d=$("#dlg");current=null;
   d.innerHTML=`<h2>${esc(title)}</h2>${note?`<p class="small muted" style="margin-top:4px">${note}</p>`:""}<div class="sheetlist">${items.map(([label,a,id,icon,dng])=>`<button data-a="${a}" data-id="${esc(id??"")}" data-close class="${dng?"dng":""}"><span class="ico">${ic(icon||"r")}</span>${esc(label)}</button>`).join("")}</div><div class="actions" style="margin-top:10px"><button class="btn" data-a="frmClose">Close</button></div>`;
   if(!d.open)d.showModal()}
@@ -2048,6 +2050,8 @@ function parseReceipt(txt){const lines=String(txt||"").split(/\r?\n/).map(l=>l.r
   // store: the first line near the top that looks like a name
   const NOTNAME=/official|receipt|invoice|vat|\btin\b|non-?vat|welcome|thank|tel|phone|mobile|address|branch|\bst\.?\b|street|ave|city|brgy|barangay|\bmin\b|s\/?n|\bpos\b|cashier|date|time|table|order|operated|owned|prop|^\W*$/i;
   let store=lines.slice(0,6).find(l=>{const letters=(l.match(/[a-z]/gi)||[]).length;return letters>=3&&letters/l.length>.6&&!NOTNAME.test(l)&&!money(l).length})||null;
+  const lab=lines.map(l=>l.match(/^(?:merchant(?: name)?|paid to|sent to|transfer to|biller|store(?: name)?|payee|seller|shop)\b\s*:?\s*(.{3,})$/i)).find(Boolean);
+  if(lab&&/[a-z]{3}/i.test(lab[1])&&!money(lab[1]).length)store=lab[1];
   if(store){store=store.replace(/[^\p{L}\p{N}&'.\- ]/gu,"").trim().slice(0,40);if(store===store.toUpperCase())store=store.toLowerCase().replace(/\b\p{L}/gu,c=>c.toUpperCase())}
   const low=lines.join(" ").toLowerCase();
   const wal=[...S.core.wallets].sort((a,b)=>b.name.length-a.name.length).find(w=>new RegExp(`(^|[^\\p{L}])${w.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}($|[^\\p{L}])`,"u").test(low))
@@ -2059,7 +2063,7 @@ function scanPreset(r){const pre={scan:true};if(!r)return pre;
   if(/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")&&r.date<=today())pre.date=r.date;
   if(S.core.cats.some(c=>c.id===r.category))pre.cat=r.category;
   if(r.wallet&&S.core.wallets.some(w=>w.id===r.wallet))pre.wallet=r.wallet;return pre}
-function rcPick(){return new Promise(ok=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.setAttribute("capture","environment");i.onchange=()=>ok(i.files?.[0]||null);i.click()})}
+function rcPick(mode="cam"){return new Promise(ok=>{const i=document.createElement("input");i.type="file";i.accept=mode==="up"?"image/*,application/pdf,.pdf":"image/*";if(mode!=="up")i.setAttribute("capture","environment");i.onchange=()=>ok(i.files?.[0]||null);i.click()})}
 async function rcShrink(file,max=1600,q=.8){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url});
   const k=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
   return await new Promise(ok=>cv.toBlob(ok,"image/jpeg",q))}finally{URL.revokeObjectURL(url)}}
@@ -2068,14 +2072,28 @@ async function readReceiptFree(blob){const n=S.core.mascot||"Miya";toast(`${n} i
   const slow=setTimeout(()=>toast(`${n} is getting ready to read receipts. This first time takes a little longer.`),4000);
   try{const txt=await receiptText(blob,p=>{clearTimeout(slow);const t=$("#toast");if(t){t.hidden=false;t.textContent=`${n} is reading the receipt… ${Math.round(p*100)}%`}});return parseReceipt(txt)}
   catch{return null}finally{clearTimeout(slow)}}
-/* The whole flow: photo → read it → the record form, filled in, with "Paid from" wallet buttons. */
-async function scanFlow({read,afterPick}={}){const f=await rcPick();if(!f)return;let blob;try{blob=await rcShrink(f)}catch{return toast("Couldn't open that photo.")}
+/* PDF e-receipts: read the PDF's own text (no guessing), and make a picture of page 1 for the preview and the saved photo. */
+async function pdfReceipt(file){const lib=await getPdfLib(),doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;let text="";
+  for(let n=1;n<=Math.min(doc.numPages,3);n++){const pg=await doc.getPage(n),tc=await pg.getTextContent(),rows=new Map();
+    for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=Math.round(it.transform[5]/3);if(!rows.has(y))rows.set(y,[]);rows.get(y).push([it.transform[4],it.str.trim()])}
+    text+=[...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,r])=>r.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(" ")).join("\n")+"\n"}
+  const pg=await doc.getPage(1),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(2.5,1400/Math.max(v0.width,v0.height))}),cv=document.createElement("canvas");cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
+  const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:ctx,canvas:cv,viewport:vp}).promise;
+  const blob=await new Promise(ok=>cv.toBlob(ok,"image/jpeg",.85));return{blob,text}}
+const isPdf=f=>f&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name||""));
+/* The whole flow: photo, screenshot or PDF → read it → the record form, filled in, with "Paid from" wallet buttons. */
+async function scanFlow({read,afterPick,mode="cam"}={}){const f=await rcPick(mode);if(!f)return;let blob,pdfText="";
+  if(isPdf(f)){toast("Opening the PDF…");try{const x=await pdfReceipt(f);blob=x.blob;pdfText=x.text}catch{return toast("Couldn't open that PDF. If it has a password, take a screenshot of it and upload that instead.")}}
+  else{try{blob=await rcShrink(f)}catch{return toast("Couldn't open that picture.")}}
   afterPick&&afterPick(blob);let r=null;if(read)r=await read(blob).catch(()=>null);
+  if(!(r&&(r.total||r.store))&&pdfText.replace(/\s/g,"").length>20)r=parseReceipt(pdfText);
   if(!(r&&(r.total||r.store)))r=navigator.onLine===false?null:await readReceiptFree(blob);
   const pre=scanPreset(r),n=S.core.mascot||"Miya";
   toast(pre.amt?`${n} read the receipt. Check it, pick the wallet, then save.`:`${n} couldn't read the total. Type the amount, then save.`);
   if(SCAN_URL)URL.revokeObjectURL(SCAN_URL);SCAN_URL=URL.createObjectURL(blob);pre.photoUrl=SCAN_URL;txForm(null,pre);return blob}
-A.scanReceipt=()=>scanFlow();
+window.SCAN_IMPL=mode=>scanFlow({mode});
+function scanChooser(){openSheet("Scan a receipt",[["Take a photo","scanCam","","camera"],["Upload an e-receipt","scanUp","","upload"]],"Upload works for screenshots and PDFs, like a GCash, Maya, Shopee or Meralco e-receipt.")}
+Object.assign(A,{scanReceipt:()=>scanChooser(),scanCam:()=>window.SCAN_IMPL("cam"),scanUp:()=>window.SCAN_IMPL("up")});
 /* segmented choices and category chips inside forms */
 document.addEventListener("click",e=>{const b=e.target.closest("[data-seg]");if(!b)return;const inp=document.getElementById(b.dataset.seg);if(!inp)return;
   inp.value=b.dataset.v;b.parentElement.querySelectorAll("[data-seg]").forEach(x=>x.setAttribute("aria-checked",String(x===b)));if(current&&$("#frm"))syncForm()});
@@ -2221,7 +2239,7 @@ const _render=render;render=function(){_render();clearTimeout(schedTimer);schedT
 /* Pull down to refresh: sync anything waiting, then reload your records from the server. */
 window.pullRefresh=async()=>{if(S.mode!=="live"||!S.acct)return;try{await settle();if(backend?.flush)await backend.flush();const tab=S.tab;await openAcct(S.acct,S.book);S.tab=tab;render();toast(isOffline?"You're offline. Showing what's saved on this phone.":"Up to date")}catch{toast("Couldn't refresh. Check your internet.")}};
 /* ---------- family book: one shared book for the household ---------- */
-window.FAMILY_ON=true;window.RECEIPTS_ON=true;let FAM=null;
+window.FAMILY_ON=true;window.RECEIPTS_ON=true;window.SCAN_IMPL=mode=>scanReceipt(mode);let FAM=null;
 async function famLoad(){try{const r=await SB.rpc("fam_info");FAM=r.error?null:r.data}catch{FAM=null}return FAM}
 async function switchFamily(){if(S.mode!=="live"){toast("Create an account to share a family book.");return}if(S.book==="fam")return;
   try{await settle();await famLoad();let lid=FAM?.ledger;
@@ -2253,7 +2271,7 @@ async function readReceiptAI(blob){const a=PROFILE?accessInfo(PROFILE):{};if(!CF
   const{data:{session}}=await SB.auth.getSession();const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/ask-miya",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:CFG.SUPABASE_ANON_KEY},
     body:JSON.stringify({receipt:{data:await blobB64(blob),type:"image/jpeg"},cats:S.core.cats.map(c=>[c.id,c.name])})});
   if(!r.ok)return null;const j=await r.json();try{return JSON.parse(String(j.text||"").replace(/^```json|```$/g,"").trim())}catch{return null}}
-async function scanReceipt(){const blob=await scanFlow({read:b=>readReceiptAI(b),afterPick:b=>{PENDING_PHOTO=b}});if(!blob)return;
+async function scanReceipt(mode="cam"){const blob=await scanFlow({mode,read:b=>readReceiptAI(b),afterPick:b=>{PENDING_PHOTO=b}});if(!blob)return;
   const d=$("#dlg"),stop=()=>{PENDING_PHOTO=null;d.removeEventListener("close",stop)};d.addEventListener("close",()=>setTimeout(stop,0),{once:true})}
 const _addTx=addTx;addTx=function(t){const x=_addTx(t);if(PENDING_PHOTO&&t.type!=="xfer"&&!t.rec&&!t.ref){const b=PENDING_PHOTO;PENDING_PHOTO=null;uploadReceipt(x,b).then(()=>toast("Receipt photo saved"),()=>toast("Saved, but the photo didn't upload. Try again from the record."))}return x};
 async function viewReceipt(id){const t=S.tx.find(x=>x.id===id);if(!t?.photo)return;const r=await SB.storage.from("receipts").download(t.photo);if(r.error)return toast("Couldn't load the photo. Check your internet.");
@@ -2343,7 +2361,7 @@ Object.assign(A,{
   noop:()=>{},inviteSheet:()=>inviteSheet(),
   refShare:async link=>{try{if(navigator.share){await navigator.share({title:"MIYA money tracker",text:"Track your money with MIYA! Use my link and we both get a free month when you subscribe:",url:link});return}}catch{return}A.refCopy(link)},
   refCopy:link=>{navigator.clipboard?.writeText(link).then(()=>toast("Link copied"),()=>toast(link))},
-  scanReceipt:()=>scanReceipt(),rcView:id=>viewReceipt(id),
+  rcView:id=>viewReceipt(id),
   rcRemove:async id=>{const t=S.tx.find(x=>x.id===id);if(!t?.photo)return;await SB.storage.from("receipts").remove([t.photo]).catch(()=>{});delete t.photo;changed();closeForm();toast("Photo removed")},
   rcReplace:async id=>{const t=S.tx.find(x=>x.id===id);const f=await pickImage();if(!f||!t)return;try{await uploadReceipt(t,await shrinkImage(f));toast("Photo replaced");viewReceipt(id)}catch{toast("Couldn't upload the photo.")}},
   notif:async()=>{const sub=await pushSub().catch(()=>null),on=!!sub&&Notification.permission==="granted";
