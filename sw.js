@@ -2,7 +2,7 @@
    - App files (this site): network first, so updates show right away; saved copy when offline.
    - Libraries and fonts from CDNs: saved copy first, refreshed in the background.
    - Supabase (your data and sign-in): never cached here; the app keeps its own offline copy. */
-const VERSION = "miya-2026-11-30e";
+const VERSION = "miya-2026-12-06a";
 const SHELL = ["./", "./index.html", "./config.js", "./manifest.webmanifest", "./icon-192.png", "./icon-180.png"];
 
 self.addEventListener("install", (e) => {
@@ -23,14 +23,17 @@ self.addEventListener("fetch", (e) => {
   if (/supabase\.co$/.test(url.hostname)) return; // data and sign-in always go to the server
 
   if (url.origin === self.location.origin) {
-    // Network first (4 s), then the saved copy.
+    // Network first; if it's slow (4 s) or offline, use the saved copy. With no saved copy yet, keep waiting for the network.
+    const net = fetch(req).then((res) => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
+      return res;
+    });
+    net.catch(() => {}); // a late failure after we've answered from the saved copy is fine
+    const saved = () => caches.match(req, { ignoreSearch: true }).then((r) => r || (req.mode === "navigate" ? caches.match("./index.html") : null));
     e.respondWith(
-      Promise.race([fetch(req), timeout(4000)])
-        .then((res) => {
-          if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
-          return res;
-        })
-        .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || (req.mode === "navigate" ? caches.match("./index.html") : Response.error())))
+      Promise.race([net, timeout(4000)])
+        .catch(() => saved().then((r) => r || net))
+        .catch(() => saved().then((r) => r || Response.error()))
     );
     return;
   }
