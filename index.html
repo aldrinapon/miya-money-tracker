@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com https://geocoding-api.open-meteo.com; img-src 'self' data: blob:; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com https://geocoding-api.open-meteo.com; img-src 'self' data: blob:; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#F1A24B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MIYA">
@@ -494,6 +494,11 @@ html:not(.dk)[data-tod="night"] .hdate{color:#F3F0FB;text-shadow:0 1px 3px rgb(3
   .scene .xmas g circle[r="20"]{animation:glow 2.4s ease-in-out infinite}
   @keyframes glow{50%{opacity:.12}}
 }
+.cbcam{flex:none}
+.qadd{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}.qadd button{padding:14px 4px 12px!important;font-size:.88rem;line-height:1.15;text-align:center}
+.qadd .q-scan .ico{background:#8A63C9}
+.rcthumb{display:block;width:100%;max-height:150px;object-fit:contain;margin:10px 0 0;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+@media (max-width:380px){.chatbar .cbcalc{display:none}}
 </style>
 
 </head>
@@ -504,7 +509,7 @@ html:not(.dk)[data-tod="night"] .hdate{color:#F3F0FB;text-shadow:0 1px 3px rgb(3
   <main class="main" id="main"></main>
 </div>
 <div class="dock" id="dock" hidden>
-  <form class="chatbar" id="chatbar" autocomplete="off"><span id="cb-dog"></span><input id="cb-in" maxlength="500" placeholder="Message Miya" aria-label="Message Miya"><button type="button" class="ib cbcalc" data-a="calc" data-id="cb-in" aria-label="Calculator" title="Calculator"></button><button type="button" class="plus" data-a="addMenu" aria-label="Add"></button></form>
+  <form class="chatbar" id="chatbar" autocomplete="off"><span id="cb-dog"></span><input id="cb-in" maxlength="500" placeholder="Message Miya" aria-label="Message Miya"><button type="button" class="ib cbcalc" data-a="calc" data-id="cb-in" aria-label="Calculator" title="Calculator"></button><button type="button" class="ib cbcam" data-a="scanReceipt" aria-label="Scan a receipt" title="Scan a receipt"></button><button type="button" class="plus" data-a="addMenu" aria-label="Add"></button></form>
   <nav class="nav" id="nav" aria-label="Pages"></nav>
 </div>
 <div class="gate" id="gate" hidden></div>
@@ -1286,19 +1291,23 @@ const fail=m=>{const e=$("#frm-err");e.textContent=m;e.hidden=false;return false
 const MAXC=100000000000;/* ₱1 billion */
 const needAmt=(s,label="amount")=>{const c=toC(s);if(!(c>0)){fail(`Enter the ${label} as a number greater than 0.`);return null}if(c>MAXC){fail(`The ${label} is too large. The limit is ₱1,000,000,000.`);return null}return c};
 
-function txForm(t,preset={}){const x=t||{type:"exp",date:today(),wallet:S.core.wallets[0]?.id,cat:"pagkain",...preset};
+function txForm(t,preset={}){const lastW=preset.scan&&S.core.wallets.some(w=>w.id===lsGetP("scanwallet"))?lsGetP("scanwallet"):null;
+  const x=t||{type:"exp",date:today(),wallet:lastW||S.core.wallets[0]?.id,cat:"pagkain",...preset};
   openForm({title:t?"Edit record":({exp:"New expense",inc:"New income",xfer:"New transfer"}[x.type]||"Add record"),fields:[
     {id:"type",label:"Type",type:"seg",value:x.type,options:[["exp","Expense"],["inc","Income"],["xfer","Transfer"]]},
     {id:"amt",label:"Amount (₱)",type:"money",big:true,value:fromC(x.amt),ph:"0.00"},
     {id:"note",label:"Where or what for",value:x.note,ph:"e.g. Jollibee, Meralco"},
     {id:"cat",label:"Category",type:"chips",value:x.cat,options:S.core.cats.map(c=>[c.id,c.name,CATI[c.id]||"tag"]),show:v=>v.type==="exp"&&!x.rec},
-    {id:"wallet",label:"Wallet",type:"select",value:x.wallet,options:walletOpts()},
+    x.scan?{id:"wallet",label:"Paid from",type:"chips",value:x.wallet,hint:"Which wallet will this come out of?",options:S.core.wallets.map(w=>[w.id,`${w.name} · ${pesoShort(walletBal(w))}`,"wallet"])}
+      :{id:"wallet",label:"Wallet",type:"select",value:x.wallet,options:walletOpts()},
     {id:"to",label:"Transfer to",type:"select",value:x.to||S.core.wallets.find(w=>w.type==="ipon")?.id||S.core.wallets[0]?.id,options:walletOpts(),show:v=>v.type==="xfer"},
     {id:"date",label:"Date",type:"date",value:x.date}],
     onSave:v=>{const amt=needAmt(v.amt);if(amt===null)return false;if(!v.date)return fail("Choose a date.");if(!v.wallet)return fail("Create a wallet first.");if(v.type==="xfer"&&v.to===v.wallet)return fail("Choose a different wallet to transfer to.");
       const rec={type:v.type,amt,date:v.date,note:v.note.trim(),wallet:v.wallet};if(v.type==="exp")rec.cat=v.cat;if(v.type==="inc")rec.cat=x.cat==="interest"?"interest":"kita";if(x.rec)rec.cat=x.cat;if(v.type==="xfer")rec.to=v.to;
-      if(t){for(const k of["cat","to"])delete t[k];Object.assign(t,rec);for(const k in S.core.paid)if(S.core.paid[k].tx===t.id)S.core.paid[k].date=v.date}else addTx(rec);toast("Recorded")},
-    onDelete:t?()=>{delRecord("tx",t.id);toast("Moved to Recently deleted")}:null})}
+      if(t){for(const k of["cat","to"])delete t[k];Object.assign(t,rec);for(const k in S.core.paid)if(S.core.paid[k].tx===t.id)S.core.paid[k].date=v.date}else addTx(rec);
+      if(x.scan){lsSetP("scanwallet",v.wallet);const w=S.core.wallets.find(w=>w.id===v.wallet);toast(w?`Recorded. ${peso(amt)} taken from ${w.name}.`:"Recorded")}else toast("Recorded")},
+    onDelete:t?()=>{delRecord("tx",t.id);toast("Moved to Recently deleted")}:null});
+  if(x.photoUrl){const h=$("#dlg h2");h&&h.insertAdjacentHTML("afterend",`<img class="rcthumb" src="${esc(x.photoUrl)}" alt="Your receipt photo">`)}}
 function billForm(b){const x=b||{repeat:"monthly",day:15,cat:"utilities",remind:3,wallet:S.core.wallets[0]?.id,date:today()};
   openForm({title:b?"Edit bill":"New bill",fields:[{id:"name",label:"Name",value:x.name,ph:"e.g. Meralco, Rent"},{id:"amt",label:"Amount (₱)",type:"money",value:fromC(x.amt)},
     {id:"repeat",label:"How often",type:"select",value:x.repeat,options:[["monthly","Monthly"],["once","One time"]]},
@@ -1970,8 +1979,8 @@ Object.assign(A,{chNew:()=>chForm(),chCheck:id=>chCheck(id),
   rcSave:async()=>{try{if(dl){await dl.save({filename:RC.file,data:RC.blob,mimeType:"image/png"});toast("Saved");return}}catch{}const a=document.createElement("a");a.href=RC.url;a.download=RC.file;document.body.append(a);a.click();a.remove();toast("Saved")}});
 /* ---------- Add sheet: the three everyday actions big, everything else in a compact grid ---------- */
 function addSheet(){const d=$("#dlg");current=null;
-  const more=[...(window.RECEIPTS_ON?[["Scan a receipt","scanReceipt","camera"]]:[]),["Split a bill","splitBill","people"],["Bill","addBill","cal"],["Debt","addDebt","card"],["Savings goal","addGoal","target"],["Recurring","addRecur","repeat"],["Wallet","addWallet","wallet"],["Investment","addHolding","invest"],["Import a statement","importStmt","csv"],["Update a balance","balCheck","coin"]];
-  d.innerHTML=`<h2>Add</h2><div class="qadd"><button class="q-exp" data-a="newExp" data-close><span class="ico">${ic("outA")}</span>Expense</button><button class="q-inc" data-a="newInc" data-close><span class="ico">${ic("inA")}</span>Income</button><button class="q-xfer" data-a="newXfer" data-close><span class="ico">${ic("swap")}</span>Transfer</button></div>
+  const more=[["Split a bill","splitBill","people"],["Bill","addBill","cal"],["Debt","addDebt","card"],["Savings goal","addGoal","target"],["Recurring","addRecur","repeat"],["Wallet","addWallet","wallet"],["Investment","addHolding","invest"],["Import a statement","importStmt","csv"],["Update a balance","balCheck","coin"]];
+  d.innerHTML=`<h2>Add</h2><div class="qadd"><button class="q-exp" data-a="newExp" data-close><span class="ico">${ic("outA")}</span>Expense</button><button class="q-inc" data-a="newInc" data-close><span class="ico">${ic("inA")}</span>Income</button><button class="q-xfer" data-a="newXfer" data-close><span class="ico">${ic("swap")}</span>Transfer</button><button class="q-scan" data-a="scanReceipt" data-close><span class="ico">${ic("camera")}</span>Scan receipt</button></div>
   <p class="sheetsub">More</p><div class="moregrid">${more.map(([l,a,i])=>`<button data-a="${a}" data-close><span class="ico">${ic(i)}</span>${esc(l)}</button>`).join("")}</div>
   <div class="actions" style="margin-top:12px"><button class="btn" data-a="frmClose">Close</button></div>`;if(!d.open)d.showModal()}
 function wxSheet(){const d=$("#dlg");current=null;const L=wxLoc(),k=skyNow();
@@ -2011,6 +2020,62 @@ async function wxAuto(){if(lsGetP("wxoff")==="1"||!S.core||!$("#gate")?.hidden||
     const moved=Math.abs(n.lat-L.lat)+Math.abs(n.lon-L.lon)>.05;lsSetP("wxloc",JSON.stringify(n));if(moved){WX.at=0;await wxFetch(true);return true}}catch{}}
   await wxFetch();return true}
 let wxStarted=false;const wxKick=setInterval(async()=>{if(wxStarted)return;if(await wxAuto()){wxStarted=true;clearInterval(wxKick)}},2500);
+/* ---------- receipt scanning for everyone: read the photo on the phone (free, no AI). VIP/admin AI reading is added by the online version. ---------- */
+const OCR_V="5.1.1",OCR_CDN="https://cdn.jsdelivr.net/npm/";
+let ocrLoad=null;
+function ocrLib(){return ocrLoad||(ocrLoad=new Promise((ok,no)=>{if(window.Tesseract)return ok(window.Tesseract);const s=document.createElement("script");s.src=`${OCR_CDN}tesseract.js@${OCR_V}/dist/tesseract.min.js`;s.onload=()=>ok(window.Tesseract);s.onerror=()=>{ocrLoad=null;s.remove();no(new Error("load"))};document.head.appendChild(s)}))}
+async function receiptText(blob,onp){const T=await ocrLib();
+  const w=await T.createWorker("eng",1,{workerPath:`${OCR_CDN}tesseract.js@${OCR_V}/dist/worker.min.js`,corePath:`${OCR_CDN}tesseract.js-core@${OCR_V}`,langPath:`${OCR_CDN}@tesseract.js-data/eng@1.0.0/4.0.0_best_int`,
+    logger:m=>{if(onp&&m.status==="recognizing text")onp(m.progress)}});
+  try{return(await w.recognize(blob)).data.text||""}finally{w.terminate()}}
+const RMON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function parseReceipt(txt){const lines=String(txt||"").split(/\r?\n/).map(l=>l.replace(/[|]/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
+  const money=l=>[...l.replace(/(\d)\s*[,.]\s*(\d{3})(?!\d)/g,"$1$2").replace(/(\d) (\d{3})(?=\s?[.,]\s?\d{2}(?!\d))/g,"$1$2").matchAll(/(\d{1,7})\s?[.,]\s?(\d{2})(?!\d)/g)].map(m=>+m[1]*100+ +m[2]);
+  // total: prefer the strongest "total" wording; skip subtotal, VAT and item-count lines
+  const SKIP=/sub\s*-?\s*total|total\s*(items?|qty|quantity|no)|no\.?\s*of\s*items|vat|discount|change|savings|points/i;
+  const score=l=>/grand\s*total|amount\s*due|total\s*due|amount\s*payable|total\s*payable/i.test(l)?3:/total\s*amount|net\s*amount|total\s*sales|amount\s*paid/i.test(l)?2:/\btota[l1i]\b|^tota[l1i]/i.test(l)?1:0;
+  let total=null,best=0;
+  lines.forEach((l,i)=>{const s=score(l);if(!s||s<=best||SKIP.test(l.replace(/grand\s*total|total\s*amount|amount\s*due|total\s*due/ig,"")))return;let m=money(l);if(!m.length&&lines[i+1])m=money(lines[i+1]);if(m.length){total=m[m.length-1];best=s}});
+  if(total==null){const all=lines.filter(l=>!/cash|change|tender|card|gcash|maya|points|tin|vat|min\b|s\/?n|ptu|acc/i.test(l)).flatMap(money).filter(v=>v>0&&v<1e8);if(all.length)total=Math.max(...all)}
+  // date: YYYY-MM-DD, MM/DD/YYYY (PH), "Dec 5, 2026", "05-Dec-2026"
+  let date=null;const t0=today(),fx=n=>n>31&&[6,8,9].includes(Math.floor(n/10))?n%10:n,okD=(y,m,d)=>{if(y<100)y+=2000;d=fx(d);if(m<1||m>12||d<1||d>31)return null;const s=`${y}-${pad(m)}-${pad(d)}`;return s<=t0&&dayDiff(s,t0)<=400?s:null};
+  for(const l0 of lines){let m,v=null;const l=l0.replace(/(?<=[\d\/.-])[oO](?=[\d\/.-])|(?<=\d)[oO]\b/g,"0").replace(/(?<=[\d\/.-])[lI|](?=[\d\/.-])/g,"1");
+    if(m=l.match(/\b(20\d{2})[-\/.](\d{1,2})[-\/.](\d{1,2})\b/))v=okD(+m[1],+m[2],+m[3]);
+    else if(m=l.match(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})\b/))v=+m[1]>12?okD(+m[3],+m[2],+m[1]):okD(+m[3],+m[1],+m[2])||okD(+m[3],+m[2],+m[1]);
+    else if(m=l.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*(\d{1,2}),?\s*(20\d{2})/i))v=okD(+m[3],RMON[m[1].toLowerCase()],+m[2]);
+    else if(m=l.match(/\b(\d{1,2})[-\s]?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[-\s,]*(20\d{2}|\d{2})\b/i))v=okD(+m[3],RMON[m[2].toLowerCase()],+m[1]);
+    if(v){date=v;break}}
+  // store: the first line near the top that looks like a name
+  const NOTNAME=/official|receipt|invoice|vat|\btin\b|non-?vat|welcome|thank|tel|phone|mobile|address|branch|\bst\.?\b|street|ave|city|brgy|barangay|\bmin\b|s\/?n|\bpos\b|cashier|date|time|table|order|operated|owned|prop|^\W*$/i;
+  let store=lines.slice(0,6).find(l=>{const letters=(l.match(/[a-z]/gi)||[]).length;return letters>=3&&letters/l.length>.6&&!NOTNAME.test(l)&&!money(l).length})||null;
+  if(store){store=store.replace(/[^\p{L}\p{N}&'.\- ]/gu,"").trim().slice(0,40);if(store===store.toUpperCase())store=store.toLowerCase().replace(/\b\p{L}/gu,c=>c.toUpperCase())}
+  const low=lines.join(" ").toLowerCase();
+  const wal=[...S.core.wallets].sort((a,b)=>b.name.length-a.name.length).find(w=>new RegExp(`(^|[^\\p{L}])${w.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}($|[^\\p{L}])`,"u").test(low))
+    ||(/gcash/.test(low)&&S.core.wallets.find(w=>/gcash/i.test(w.name)))||(/\bmaya\b|paymaya/.test(low)&&S.core.wallets.find(w=>/maya/i.test(w.name)))||null;
+  return{total:total!=null?total/100:null,date,store,category:(store&&guessCat(store)!=="iba"?guessCat(store):guessCat(low)),wallet:wal?.id||null}}
+function scanPreset(r){const pre={scan:true};if(!r)return pre;
+  if(r.total&&r.total>0)pre.amt=Math.round(+r.total*100);
+  const note=[r.store,r.items].filter(Boolean).join(" · ").slice(0,80);if(note)pre.note=note;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")&&r.date<=today())pre.date=r.date;
+  if(S.core.cats.some(c=>c.id===r.category))pre.cat=r.category;
+  if(r.wallet&&S.core.wallets.some(w=>w.id===r.wallet))pre.wallet=r.wallet;return pre}
+function rcPick(){return new Promise(ok=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.setAttribute("capture","environment");i.onchange=()=>ok(i.files?.[0]||null);i.click()})}
+async function rcShrink(file,max=1600,q=.8){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url});
+  const k=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+  return await new Promise(ok=>cv.toBlob(ok,"image/jpeg",q))}finally{URL.revokeObjectURL(url)}}
+let SCAN_URL=null;
+async function readReceiptFree(blob){const n=S.core.mascot||"Miya";toast(`${n} is reading the receipt…`);
+  const slow=setTimeout(()=>toast(`${n} is getting ready to read receipts. This first time takes a little longer.`),4000);
+  try{const txt=await receiptText(blob,p=>{clearTimeout(slow);const t=$("#toast");if(t){t.hidden=false;t.textContent=`${n} is reading the receipt… ${Math.round(p*100)}%`}});return parseReceipt(txt)}
+  catch{return null}finally{clearTimeout(slow)}}
+/* The whole flow: photo → read it → the record form, filled in, with "Paid from" wallet buttons. */
+async function scanFlow({read,afterPick}={}){const f=await rcPick();if(!f)return;let blob;try{blob=await rcShrink(f)}catch{return toast("Couldn't open that photo.")}
+  afterPick&&afterPick(blob);let r=null;if(read)r=await read(blob).catch(()=>null);
+  if(!(r&&(r.total||r.store)))r=navigator.onLine===false?null:await readReceiptFree(blob);
+  const pre=scanPreset(r),n=S.core.mascot||"Miya";
+  toast(pre.amt?`${n} read the receipt. Check it, pick the wallet, then save.`:`${n} couldn't read the total. Type the amount, then save.`);
+  if(SCAN_URL)URL.revokeObjectURL(SCAN_URL);SCAN_URL=URL.createObjectURL(blob);pre.photoUrl=SCAN_URL;txForm(null,pre);return blob}
+A.scanReceipt=()=>scanFlow();
 /* segmented choices and category chips inside forms */
 document.addEventListener("click",e=>{const b=e.target.closest("[data-seg]");if(!b)return;const inp=document.getElementById(b.dataset.seg);if(!inp)return;
   inp.value=b.dataset.v;b.parentElement.querySelectorAll("[data-seg]").forEach(x=>x.setAttribute("aria-checked",String(x===b)));if(current&&$("#frm"))syncForm()});
@@ -2188,12 +2253,8 @@ async function readReceiptAI(blob){const a=PROFILE?accessInfo(PROFILE):{};if(!CF
   const{data:{session}}=await SB.auth.getSession();const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/ask-miya",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:CFG.SUPABASE_ANON_KEY},
     body:JSON.stringify({receipt:{data:await blobB64(blob),type:"image/jpeg"},cats:S.core.cats.map(c=>[c.id,c.name])})});
   if(!r.ok)return null;const j=await r.json();try{return JSON.parse(String(j.text||"").replace(/^```json|```$/g,"").trim())}catch{return null}}
-async function scanReceipt(){const f=await pickImage();if(!f)return;toast("Getting the photo ready…");let blob;try{blob=await shrinkImage(f)}catch{return toast("Couldn't open that photo.")}
-  PENDING_PHOTO=blob;let pre={};const ai=await readReceiptAI(blob).catch(()=>null);
-  if(ai&&(ai.total||ai.store)){pre={amt:ai.total?Math.round(+ai.total*100):undefined,note:[ai.store,ai.items].filter(Boolean).join(" · ").slice(0,80)||undefined,date:/^\d{4}-\d{2}-\d{2}$/.test(ai.date||"")&&ai.date<=today()?ai.date:undefined,cat:S.core.cats.some(c=>c.id===ai.category)?ai.category:undefined};
-    for(const k in pre)if(pre[k]===undefined)delete pre[k];toast(`${S.core.mascot||"Miya"} read the receipt. Check it, then save.`)}
-  else toast("Photo attached. Type the amount, then save.");
-  txForm(null,pre);const d=$("#dlg"),stop=()=>{PENDING_PHOTO=null;d.removeEventListener("close",stop)};d.addEventListener("close",()=>setTimeout(stop,0),{once:true})}
+async function scanReceipt(){const blob=await scanFlow({read:b=>readReceiptAI(b),afterPick:b=>{PENDING_PHOTO=b}});if(!blob)return;
+  const d=$("#dlg"),stop=()=>{PENDING_PHOTO=null;d.removeEventListener("close",stop)};d.addEventListener("close",()=>setTimeout(stop,0),{once:true})}
 const _addTx=addTx;addTx=function(t){const x=_addTx(t);if(PENDING_PHOTO&&t.type!=="xfer"&&!t.rec&&!t.ref){const b=PENDING_PHOTO;PENDING_PHOTO=null;uploadReceipt(x,b).then(()=>toast("Receipt photo saved"),()=>toast("Saved, but the photo didn't upload. Try again from the record."))}return x};
 async function viewReceipt(id){const t=S.tx.find(x=>x.id===id);if(!t?.photo)return;const r=await SB.storage.from("receipts").download(t.photo);if(r.error)return toast("Couldn't load the photo. Check your internet.");
   const url=URL.createObjectURL(r.data),d=$("#dlg");current=null;d.innerHTML=`<h2>Receipt</h2><p class="small muted">${esc(t.note||"")} · ${peso(t.amt)} · ${dShort(t.date)}</p><img src="${url}" alt="Receipt photo for ${esc(t.note||"record")}" style="width:100%;border-radius:16px;margin-top:10px">
@@ -2311,7 +2372,7 @@ Object.assign(A,{
 
 /* ---------- start ---------- */
 if(lsGetP("side")==="1")document.body.classList.add("collapsed");
-$("#scene").innerHTML=SCENE;$("#cb-dog").innerHTML=dog();$(".plus").innerHTML=ic("plus");$(".cbcalc").innerHTML=ic("calc");
+$("#scene").innerHTML=SCENE;$("#cb-dog").innerHTML=dog();$(".plus").innerHTML=ic("plus");$(".cbcalc").innerHTML=ic("calc");$(".cbcam").innerHTML=ic("camera");
 loadDemo();render();
 (async()=>{if(window.claude?.use){try{[dl,sample]=await Promise.all([claude.use("downloads"),claude.use("sample")]);render()}catch{}}boot().catch(()=>{S.ready=true;S.local=true;render()})})();
 </script>

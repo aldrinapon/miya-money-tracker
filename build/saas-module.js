@@ -150,12 +150,8 @@ async function readReceiptAI(blob){const a=PROFILE?accessInfo(PROFILE):{};if(!CF
   const{data:{session}}=await SB.auth.getSession();const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/ask-miya",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:CFG.SUPABASE_ANON_KEY},
     body:JSON.stringify({receipt:{data:await blobB64(blob),type:"image/jpeg"},cats:S.core.cats.map(c=>[c.id,c.name])})});
   if(!r.ok)return null;const j=await r.json();try{return JSON.parse(String(j.text||"").replace(/^```json|```$/g,"").trim())}catch{return null}}
-async function scanReceipt(){const f=await pickImage();if(!f)return;toast("Getting the photo ready…");let blob;try{blob=await shrinkImage(f)}catch{return toast("Couldn't open that photo.")}
-  PENDING_PHOTO=blob;let pre={};const ai=await readReceiptAI(blob).catch(()=>null);
-  if(ai&&(ai.total||ai.store)){pre={amt:ai.total?Math.round(+ai.total*100):undefined,note:[ai.store,ai.items].filter(Boolean).join(" · ").slice(0,80)||undefined,date:/^\d{4}-\d{2}-\d{2}$/.test(ai.date||"")&&ai.date<=today()?ai.date:undefined,cat:S.core.cats.some(c=>c.id===ai.category)?ai.category:undefined};
-    for(const k in pre)if(pre[k]===undefined)delete pre[k];toast(`${S.core.mascot||"Miya"} read the receipt. Check it, then save.`)}
-  else toast("Photo attached. Type the amount, then save.");
-  txForm(null,pre);const d=$("#dlg"),stop=()=>{PENDING_PHOTO=null;d.removeEventListener("close",stop)};d.addEventListener("close",()=>setTimeout(stop,0),{once:true})}
+async function scanReceipt(){const blob=await scanFlow({read:b=>readReceiptAI(b),afterPick:b=>{PENDING_PHOTO=b}});if(!blob)return;
+  const d=$("#dlg"),stop=()=>{PENDING_PHOTO=null;d.removeEventListener("close",stop)};d.addEventListener("close",()=>setTimeout(stop,0),{once:true})}
 const _addTx=addTx;addTx=function(t){const x=_addTx(t);if(PENDING_PHOTO&&t.type!=="xfer"&&!t.rec&&!t.ref){const b=PENDING_PHOTO;PENDING_PHOTO=null;uploadReceipt(x,b).then(()=>toast("Receipt photo saved"),()=>toast("Saved, but the photo didn't upload. Try again from the record."))}return x};
 async function viewReceipt(id){const t=S.tx.find(x=>x.id===id);if(!t?.photo)return;const r=await SB.storage.from("receipts").download(t.photo);if(r.error)return toast("Couldn't load the photo. Check your internet.");
   const url=URL.createObjectURL(r.data),d=$("#dlg");current=null;d.innerHTML=`<h2>Receipt</h2><p class="small muted">${esc(t.note||"")} · ${peso(t.amt)} · ${dShort(t.date)}</p><img src="${url}" alt="Receipt photo for ${esc(t.note||"record")}" style="width:100%;border-radius:16px;margin-top:10px">
