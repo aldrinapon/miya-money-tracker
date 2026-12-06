@@ -90,11 +90,12 @@ function manage(id){const u=USERS.find(x=>x.id===id),d=$("#dlg"),[s]=status(u),b
   <label class="small" style="display:grid;gap:4px;margin-top:12px">Or set "paid until" to a date<input type="date" id="pu" value="${u.paid_until?u.paid_until.slice(0,10):""}"></label>
   <button class="btn" data-a="restask" data-id="${id}" style="width:100%;margin-top:8px">Restore records from a backup…</button><p class="small muted">Changes are logged and the customer can see them.</p><div class="actions">${u.role==="admin"?"":`<button class="btn dng" data-a="delask" data-id="${id}" style="margin-right:auto">Delete account</button>`}<button class="btn" data-a="close">Close</button><button class="btn pri" data-a="setdate" data-id="${id}">Save date</button></div>`;d.showModal()}
 function delAsk(id){const u=USERS.find(x=>x.id===id),d=$("#dlg");
-  d.innerHTML=`<h2>Delete this account?</h2><p class="small">This permanently deletes <b>${esc(u.email)}</b>: their sign-in, all their money records, payment history and log. It can't be undone. Ask them to download a backup first if they might need it.</p>
+  d.innerHTML=`<h2>Delete this account?</h2><p class="small">This permanently deletes <b>${esc(u.email)}</b>: their sign-in, all their money records, receipt photos, backups, payment history and log. It can't be undone. Ask them to download a backup first if they might need it.</p>
   <label class="small" style="display:grid;gap:4px;margin-top:12px">Type their email to confirm<input id="delem" type="email" autocomplete="off" placeholder="${esc(u.email)}"></label>
   <div class="actions"><button class="btn" data-a="manage" data-id="${id}">Back</button><button class="btn dng" data-a="deldo" data-id="${id}">Delete forever</button></div>`;if(!d.open)d.showModal();$("#delem").focus()}
 async function delDo(id,b){const em=$("#delem").value.trim();if(!em)return alertMsg("Type the customer's email first.");b.disabled=true;b.textContent="Deleting…";
-  const r=await SB.rpc("admin_delete_user",{target:id,confirm_email:em});if(r.error){b.disabled=false;b.textContent="Delete forever";return alertMsg(r.error.message)}
+  const r=await SB.functions.invoke("delete-account",{body:{target:id,confirm_email:em}});
+  if(r.error){let m="Could not delete the account. Try again.";try{m=(await r.error.context.json()).error||m}catch{}b.disabled=false;b.textContent="Delete forever";return alertMsg(m)}
   $("#dlg").close();load()}
 async function restAsk(id){const u=USERS.find(x=>x.id===id),d=$("#dlg"),r=await SB.rpc("admin_backup_days",{target:id});
   if(r.error)return alertMsg("Could not load backups. "+r.error.message);const days=(r.data||[]).map(x=>typeof x==="string"?x:Object.values(x)[0]);
