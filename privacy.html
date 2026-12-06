@@ -2,41 +2,78 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Notebook Privacy Notice</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MIYA Privacy Notice</title>
 <style>
 :root{--bg:#F7EFE3;--ink:#3A281D;--muted:#7A6657;--line:#EADDC9}
 @media (prefers-color-scheme:dark){:root{--bg:#1B1612;--ink:#F6EBDF;--muted:#BBA997;--line:#3D332A;color-scheme:dark}}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Segoe UI",system-ui,sans-serif}
 main{max-width:68ch;margin:0 auto;padding:32px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
 h1{line-height:1.15}h2{margin-top:28px;font-size:1.2rem}.muted{color:var(--muted)}
+ul{padding-left:1.2em}li{margin:4px 0}
+a{color:inherit}
 .fill{background:#FBEBC6;color:#3A281D;padding:0 4px;border-radius:4px}
 </style>
 </head>
-<body><main>
-<h1>Notebook Privacy Notice</h1>
-<p class="muted">Last updated: <span class="fill">[date]</span></p>
-<p>Notebook Money Tracker ("Notebook", "we") is run by <span class="fill">[your full name or business name]</span>, <span class="fill">[address]</span>. Contact us at <span class="fill">[email]</span>.</p>
+<body>
+<main>
+<h1>MIYA Privacy Notice</h1>
+<p class="muted">Last updated: December 6, 2026</p>
+<p>MIYA (Money In Your Account), formerly Notebook Money Tracker, is run by <span class="fill">[owner name]</span>, <span class="fill">[city, Philippines]</span>. Questions about your data: <span class="fill">[email]</span>.</p>
 
-<h2>What we collect</h2>
-<p>Your email address, the name you give us, and the money records you type into Notebook: wallets, balances, expenses, income, bills, debts, budgets, goals and investments. We also keep your subscription and payment status (amount, date and PayMongo reference) and when you last used the app.</p>
+<h2>What we keep on our server</h2>
+<ul>
+<li>Your email address and the name you give us.</li>
+<li>The money records you add: wallets, balances, expenses, income, bills, debts, budgets, goals, savings challenges and investments.</li>
+<li>Receipt photos and e-receipts, only if you choose to attach them to a record.</li>
+<li>If you use a family book: who is in it and who was invited (by email).</li>
+<li>If you joined through a friend's invite: who invited you, so both of you can get the free month.</li>
+<li>If you turn on bill reminders: your phone's notification address and the reminders for the next 30 days (bill name, amount and date), so we know when to wake your phone.</li>
+<li>Your subscription status: payment amount, date and the GCash reference you send us, and when you last used the app.</li>
+<li>A copy of your records made each night, kept for 7 days, so we can restore them if something goes wrong.</li>
+</ul>
 
-<h2>Why we collect it</h2>
-<p>To run the app for you, keep your records in sync across your devices, manage your subscription, and help you when you ask for support.</p>
+<h2>What stays on your phone</h2>
+<ul>
+<li>A copy of your records so MIYA works offline. It is removed when you sign out.</li>
+<li>Your location for the weather sky. We never save it to your account.</li>
+<li>Free receipt reading and the free Miya chat run on your phone. The receipt-reading tool is downloaded once from jsDelivr; your photo is not sent anywhere to be read.</li>
+</ul>
+
+<h2>Why we keep it</h2>
+<p>To run MIYA for you, keep your records in sync across your devices, send the reminders you turn on, manage your subscription and referral rewards, restore your records if you ask, and help you when you ask for support.</p>
 
 <h2>Who can see your records</h2>
-<p>Only you. Our admins can see your email, name, sign-up date, subscription status and payment history so we can manage subscriptions. We <b>cannot</b> see your money records unless you turn on <b>Support access</b> in Settings. It switches off by itself after the time you choose. Every time support views your records, it is logged, and you can see the log in Settings &gt; Who viewed my account.</p>
+<ul>
+<li>You.</li>
+<li>People you add to a family book can see and edit that family book only, never your personal or business book.</li>
+<li>Our admins see your email, name, sign-up date, subscription status and payment history so we can manage subscriptions. The admin screens do not show your money records.</li>
+<li>As the operator of the database, we are technically able to access stored records. We only do so when you turn on Support access in Settings (it switches off by itself after the time you choose, and every view is logged in Settings &gt; Who viewed my account) or when you ask us to restore a backup.</li>
+</ul>
 
 <h2>Who we share it with</h2>
-<p>Supabase stores the data. PayMongo processes payments, and we never see your card or e-wallet details. If you use the Miya chat, your question and a summary of your records are sent to Anthropic to write the answer. We do not sell your data.</p>
+<ul>
+<li><b>Supabase</b> stores your account, records, receipt photos and backups.</li>
+<li><b>GitHub Pages</b> (and Netlify, for older links) delivers the app to your browser.</li>
+<li><b>Open-Meteo</b> receives your approximate location (rounded to about 1 km) to send back the weather, if you allow it.</li>
+<li><b>jsDelivr</b> delivers parts of the app, such as the receipt and PDF readers.</li>
+<li><b>Google (Gemini) or Anthropic (Claude)</b>: only for VIP and admin accounts that use AI Miya. Your chat messages, a summary of your records, or the receipt photo you scan are sent to write the answer or read the receipt.</li>
+<li><b>Apple, Google or Mozilla</b> deliver the wake-up signal for bill reminders. The signal carries no bill details; your phone shows the reminder it already has.</li>
+<li>Payments are made by you directly in GCash. We never see your GCash PIN or card details.</li>
+</ul>
+<p>We do not sell your data or use it for ads.</p>
 
 <h2>How long we keep it</h2>
-<p>Until you delete your account. You can delete it anytime in Settings &gt; Delete my account, which removes your login and all your records. Payment records may be kept longer if the law requires it.</p>
+<p>Until you delete your account. You can do this anytime in Settings &gt; Delete my account, which removes your login, records and receipt photos. Nightly backup copies are deleted within 7 days. Payment records may be kept longer if the law requires it.</p>
 
 <h2>Your rights</h2>
-<p>Under the Data Privacy Act of 2012 (Republic Act No. 10173), you can ask to see, correct, download or delete your data, and you can object to how it is used. Download a copy anytime in Settings &gt; Download a backup. For anything else, email <span class="fill">[email]</span>. You can also complain to the National Privacy Commission (privacy.gov.ph).</p>
+<p>Under the Data Privacy Act of 2012 (Republic Act No. 10173), you can ask to see, correct, download or delete your data, and you can object to how it is used. Download a copy anytime in Settings &gt; Download a backup. For anything else, email <span class="fill">[email]</span>. You can also file a complaint with the National Privacy Commission at <a href="https://privacy.gov.ph">privacy.gov.ph</a>.</p>
 
 <h2>Security</h2>
-<p>Data is sent over encrypted connections. Database rules keep each person's records separate. You can add a PIN that locks the app on your device.</p>
-</main></body>
+<p>Data travels over encrypted connections. Database rules keep each person's records separate, and family books are shared only with the people you add. You can set a PIN that locks the app on your phone. Sign-in uses email and password, so choose a strong password you don't use anywhere else.</p>
+
+<h2>Changes</h2>
+<p>If we change this notice, we will update the date above and tell you in the app when the change is important.</p>
+</main>
+</body>
 </html>
