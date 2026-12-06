@@ -12,7 +12,7 @@ def swap(s, old, new):
 s = src
 s = swap(s, "Your money buddy. Answers use your Claude account.", "Your money buddy.")
 s = swap(s, '`Your last change was not saved (${e?.code||"unknown error"}). Keep this page open and retry.`', "saveErrText(e)")
-s = swap(s, "<title>Notebook Money Tracker</title>", "<title>MIYA · Money In Your Account</title>")
+s = s.replace("<title>Notebook Money Tracker</title>", "<title>MIYA · Money In Your Account</title>")  # older sources
 s = swap(s, "/* ---------- start ---------- */", module + "\n/* ---------- start ---------- */")
 
 head = """<!doctype html>
