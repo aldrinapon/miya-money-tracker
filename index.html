@@ -499,6 +499,11 @@ html:not(.dk)[data-tod="night"] .hdate{color:#F3F0FB;text-shadow:0 1px 3px rgb(3
 .qadd .q-scan .ico{background:#8A63C9}
 .rcthumb{display:block;width:100%;max-height:150px;object-fit:contain;margin:10px 0 0;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
 @media (max-width:380px){.chatbar .cbcalc{display:none}}
+.todaypill{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:12px;padding:10px 14px;border-radius:16px;background:rgb(255 255 255 / .2)}
+.todaypill>span:first-child{font-weight:800}.todaypill b{font-size:1.2rem;font-weight:900}.todaypill .small{color:rgb(255 255 255 / .9);font-weight:700}
+.donutwrap{display:grid;place-items:center;margin:4px 0 8px}.donut{width:min(220px,62vw);height:auto}
+.donut .dl{fill:var(--muted);font:800 13px var(--font)}.donut .dv{fill:var(--ink);font:900 20px var(--font)}
+.cdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
 </style>
 
 </head>
@@ -995,6 +1000,12 @@ function vTrash(){const t=S.core.trash||[];
   ${t.length?`<div class="actions" style="margin-top:10px"><button class="btn dng sm" data-a="emptyTrash">Delete all forever</button></div>`:""}</section></div>`}
 
 /* ---------- Insights ---------- */
+/* Spending donut: one color per category, the 7 biggest plus "Other"; the list below repeats the same colors. */
+const DONUT_C=["#E07A2E","#4FA35B","#3F86D6","#D2537A","#E2B33C","#7C5CC4","#2E9C96","#A79C92"];
+function donutParts(cats){const top=cats.slice(0,7).map((c,i)=>({id:c.id,name:catName(c.id),amt:c.amt,col:DONUT_C[i]}));const rest=cats.slice(7).reduce((a,c)=>a+c.amt,0);if(rest>0)top.push({id:"_other",name:"Other",amt:rest,col:DONUT_C[7]});return top}
+function donut(parts,total){if(!total)return"";const R=62,C=2*Math.PI*R,gap=parts.length>1?2.2:0;let off=0;
+  const segs=parts.map(p=>{const len=Math.max(0,p.amt/total*C-gap);const el=`<circle cx="90" cy="90" r="${R}" fill="none" stroke="${p.col}" stroke-width="24" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 90 90)"><title>${esc(p.name)}: ${S.hide?"hidden":peso(p.amt)} (${Math.round(p.amt/total*100)}%)</title></circle>`;off+=p.amt/total*C;return el}).join("");
+  return `<div class="donutwrap"><svg class="donut" viewBox="0 0 180 180" role="img" aria-label="Spending by category: ${esc(parts.map(p=>`${p.name} ${Math.round(p.amt/total*100)}%`).join(", "))}"><circle cx="90" cy="90" r="${R}" fill="none" stroke="var(--surface2)" stroke-width="24"/>${segs}<text x="90" y="83" text-anchor="middle" class="dl">Spent</text><text x="90" y="106" text-anchor="middle" class="dv">${esc(pesoShort(total))}</text></svg></div>`}
 function vInsights(){const cur=ymOf(today());
   return header({title:"Insights",sub:ymName(S.ym),right:`${gb("sub2nw","trend","Net worth")}${gb("askInsights","spark",`Ask ${S.core.mascot||"Miya"}`)}${gb("hide",S.hide?"eyeoff":"eye",S.hide?"Show amounts":"Hide amounts")}`})+
   `<div class="stack">${banners()}${monthNav()}
@@ -1004,6 +1015,7 @@ function vOverview(cur){const t=today(),anchor=S.ym===cur?t:S.ym<cur?`${S.ym}-${
   if(!anchor)return emptyBox("This month has not started yet.");
   const R=compareRange(S.per,anchor),now=rangeTx(R.from,R.to),prev=rangeTx(R.pf,R.pt),out=sumT(now,"exp"),inc=sumT(now,"inc"),pOut=sumT(prev,"exp"),kept=inc-out,partial=anchor===t;
   const lab=S.per==="week"?(partial?"THIS WEEK SO FAR":`WEEK OF ${dShort(R.from).toUpperCase()}`):S.per==="year"?`${anchor.slice(0,4)}${partial?" SO FAR":""}`:`${MONTHS[+anchor.slice(5,7)-1].toUpperCase()}${partial?" SO FAR":""}`;
+  const days=dayDiff(R.from,R.to)+1,todayOut=partial?sumT(rangeTx(t,t),"exp"):0;
   const pct=pOut?Math.round((out-pOut)/pOut*100):null,when=partial?`by this point ${R.prevName}`:R.prevName;
   const msg=pct===null?(out?`You've spent ${pesoK(out)} so far.`:"No spending recorded yet."):pct===0?`You've spent about the same as ${when}.`:`You've spent ${Math.abs(pct)}% ${pct<0?"less":"more"} than ${when}.`;
   const mx=Math.max(out,pOut,1),nowName=S.per==="week"?"This week":S.per==="year"?anchor.slice(0,4):MONTHS[+anchor.slice(5,7)-1],prevName=S.per==="week"?"Last week":S.per==="year"?String(+anchor.slice(0,4)-1):MONTHS[+R.pf.slice(5,7)-1];
@@ -1011,11 +1023,12 @@ function vOverview(cur){const t=today(),anchor=S.ym===cur?t:S.ym<cur?`${S.ym}-${
   const rm=S.ym<cur?S.ym:addM(cur,-1),hasRecap=monthTx(rm).length>0;
   return `<section class="card c-orange"><div class="cardtop"><div class="mini-seg" role="group" aria-label="Period">${[["week","Week"],["month","Month"],["year","Year"]].map(([k,l])=>`<button data-a="per" data-id="${k}" aria-pressed="${S.per===k}">${l}</button>`).join("")}</div><span class="sp"></span><span style="width:58px">${dog()}</span></div>
     <div class="label" style="margin-top:14px">${lab}</div><p style="font-size:1.45rem;font-weight:900;line-height:1.2;margin-top:6px">${esc(msg)}</p>
-    <div class="big num" style="margin-top:14px">${peso(out)}</div><div class="sub">spent</div>
+    <div class="big num" style="margin-top:14px">${peso(out)}</div><div class="sub">spent${days>1?` · about ${peso(Math.round(out/days))} a day`:""}</div>
+    ${partial?`<div class="todaypill"><span>Today</span><b class="num">${peso(todayOut)}</b>${todayOut&&days>1?`<span class="small">${todayOut>out/days*1.25?"more than":todayOut<out/days*.75?"less than":"about"} your daily average</span>`:`<span class="small">${todayOut?"":"nothing spent yet"}</span>`}</div>`:""}
     <div class="cmp"><span>${esc(nowName)}</span><span class="t"><i style="width:${out/mx*100}%"></i></span><span class="num">${pesoK(out)}</span><span class="sub">${esc(prevName)}${partial?" by now":""}</span><span class="t"><i class="dim" style="width:${pOut/mx*100}%"></i></span><span class="num">${pesoK(pOut)}</span></div>
     <div class="three split"><div><div class="label">In</div><div class="mid num" style="font-size:1.35rem">${pesoK(inc)}</div></div><div><div class="label">Out</div><div class="mid num" style="font-size:1.35rem">${pesoK(out)}</div></div><div><div class="label">Kept</div><div class="mid num" style="font-size:1.35rem">${pesoK(kept)}</div><div class="sub small">${inc?Math.round(kept/inc*100):0}% of income</div></div></div></section>
   ${hasRecap?`<button class="card btnish c-pink" data-a="recap" data-id="${rm}" style="display:flex;gap:14px;align-items:center"><span style="width:76px;flex:none">${dog()}</span><span class="grow"><span style="display:block;font-size:1.3rem;font-weight:900">Your ${MONTHS[+rm.slice(5)-1]} Recap</span><span class="sub">Ready. Tap to play.</span></span><span class="tag" style="background:rgb(255 255 255 / .25);color:#fff" data-a="recapList">All</span></button><button class="btn" data-a="reportCard" data-id="${rm}">${ic("share")} ${MONTHS[+rm.slice(5)-1]} report card picture</button>`:""}
-  <div class="wide2"><section class="panel"><header><h2>Where the money went</h2></header>${r.cats.map(c=>barLine(`${ic(CATI[c.id]||"tag")} ${esc(catName(c.id))}`,c.amt,b[c.id]||0,`${peso(c.amt)} · ${Math.round(c.amt/(r.exp||1)*100)}%`).replace(/style="width:[\d.]+%"/,`style="width:${c.amt/maxc*100}%"`)).join("").replace(/<svg viewBox="0 0 24 24" class="i"/g,'<svg viewBox="0 0 24 24" class="i" style="width:16px;height:16px;vertical-align:-3px;color:var(--accent)"')||`<p class="muted">No expenses in ${ymName(S.ym)}.</p>`}</section>
+  <div class="wide2"><section class="panel"><header><h2>Where the money went</h2></header>${donut(donutParts(r.cats),r.exp)}${r.cats.map((c,i)=>barLine(`<i class="cdot" style="background:${DONUT_C[Math.min(i,7)]}"></i>${ic(CATI[c.id]||"tag")} ${esc(catName(c.id))}`,c.amt,b[c.id]||0,`${peso(c.amt)} · ${Math.round(c.amt/(r.exp||1)*100)}%`).replace(/style="width:[\d.]+%"/,`style="width:${c.amt/maxc*100}%"`).replace('<i class="" style="','<i class="" style="background:'+DONUT_C[Math.min(i,7)]+';')).join("").replace(/<svg viewBox="0 0 24 24" class="i"/g,'<svg viewBox="0 0 24 24" class="i" style="width:16px;height:16px;vertical-align:-3px;color:var(--accent)"')||`<p class="muted">No expenses in ${ymName(S.ym)}.</p>`}</section>
   <div class="stack"><section class="panel"><header><h2>Budget vs actual</h2></header>${bud?barLine("All budgeted categories",inBud,bud,`${pesoShort(inBud)} / ${pesoShort(bud)}`):`<p class="muted">No budget yet. Set one in Finance.</p>`}</section>
   <section class="panel"><header><h2>Top places you spent</h2></header>${r.places.map(([n,a])=>`<div class="row"><span class="grow name">${esc(n)}</span><span class="amt num">${peso(a)}</span></div>`).join("")||`<p class="muted">None yet.</p>`}</section>
   <section class="panel"><header><h2>Bills</h2></header><div class="row"><span class="grow">Paid</span><span class="amt num">${r.paid.length}</span></div><div class="row"><span class="grow">Unpaid</span><span class="amt num ${r.unpaid.length?"neg":""}">${r.unpaid.length}</span></div><div class="row"><span class="grow">Debt payments</span><span class="amt num">${peso(r.debtPaid)}</span></div></section></div></div>
